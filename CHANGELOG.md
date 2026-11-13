@@ -6,6 +6,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **GFM task lists render as theme-coloured checkboxes.** Checked `[x]` and
+  unchecked `[ ]` items are drawn as web-style boxes in the preview. They are
+  read-only; edit the source to change a task. Contributed by
+  [@tikhomirov](https://github.com/tikhomirov) in
+  [#17](https://github.com/feibuilds/MarkdownGlance/pull/17).
+
 ### Fixed
 
 - **A link clicked in the preview keeps the project's path to the file.** A
