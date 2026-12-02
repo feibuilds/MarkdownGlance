@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "no surface left": true,
+    "nothing raised": true,
+    "one group again": true,
+    "the stderr copy saw the canary": true
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [
+    "2.2s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.8s preview opened",
+    "3.4s phase alpha done",
+    "4.5s preview opened",
+    "5.1s phase beta done",
+    "6.2s phase panel done",
+    "9.5s phase close-beta done"
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

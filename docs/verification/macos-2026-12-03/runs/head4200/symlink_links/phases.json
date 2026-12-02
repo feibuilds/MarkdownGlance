@@ -1,0 +1,17 @@
+[
+  {
+    "name": "rendered",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "click-b",
+    "screenshot": true,
+    "timeout": 15
+  },
+  {
+    "name": "click-out",
+    "screenshot": true,
+    "timeout": 15
+  }
+]

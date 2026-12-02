@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "and which python that was for": true,
+    "it carries the exception": true,
+    "it names the fix": true,
+    "it names this python": true,
+    "it says where the library was found": true,
+    "no group was added": true,
+    "no preview was opened": true,
+    "one dialog": true
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [
+    "2.7s preview opened",
+    "3.2s dialog: MarkdownGlance cannot load its Package Control libraries under Python 3.14. |  | AttributeError: 'EntryPoints' object has no attribute 'get' |  | Markdown: /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head/evidence/stale_libraries-20261203-101720/Lib/python33/markdown (installed for Python 3.3) | pymdown-extensions: /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head/home/Library/Application Support/Sublime Text/Lib/python314/pymdownx |  | Run \"Package Control: Satisfy Libraries\" from the Command Palette, then restart Sublime Text."
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

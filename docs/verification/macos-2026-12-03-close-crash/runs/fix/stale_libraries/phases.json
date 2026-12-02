@@ -1,0 +1,17 @@
+[
+  {
+    "name": "stale",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "recovered",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "stale-under-the-preview",
+    "screenshot": true,
+    "timeout": 90
+  }
+]

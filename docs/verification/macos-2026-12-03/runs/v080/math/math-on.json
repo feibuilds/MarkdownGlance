@@ -1,0 +1,69 @@
+{
+  "assets": [
+    {
+      "background": null,
+      "colour": "216,222,233",
+      "display": false,
+      "host": "https://latex.codecogs.com/png.image",
+      "label": "math:latex.codecogs.com:6fcb9c3e"
+    },
+    {
+      "background": null,
+      "colour": "216,222,233",
+      "display": false,
+      "host": "https://latex.codecogs.com/png.image",
+      "label": "math:latex.codecogs.com:0a473631"
+    },
+    {
+      "background": null,
+      "colour": "216,222,233",
+      "display": true,
+      "host": "https://latex.codecogs.com/png.image",
+      "label": "math:latex.codecogs.com:f56bd749"
+    },
+    {
+      "background": null,
+      "colour": "216,222,233",
+      "display": false,
+      "host": "https://latex.codecogs.com/png.image",
+      "label": "math:latex.codecogs.com:41fede69"
+    }
+  ],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"math-check\">Math check</h1>\n<p>Inline <span class=\"math-inline\"><img src=\"data:REDACTED\" alt=\"a^2 + b^2 = c^2\" width=\"120\" height=\"24\" style=\"width: 7.5312rem; height: 1.5312rem\"></span> in a sentence, and <span class=\"math-inline\"><img src=\"data:REDACTED\" alt=\"\\alpha \\to \\beta\" width=\"64\" height=\"24\" style=\"width: 4.0312rem; height: 1.5312rem\"></span> too.</p>\n<p>It costs $5 and $6, which is not math.</p>\n<p class=\"math-display\"><img src=\"data:REDACTED\" alt=\"\\int_0^1 x\\,dx = \\frac{1}{2}\" width=\"123\" height=\"62\" style=\"width: 7.6875rem; height: 3.9062rem\"></p>\n<p>A broken one <span class=\"math-inline\"><img src=\"data:REDACTED\" alt=\"\\frac{a\" width=\"21\" height=\"44\" style=\"width: 1.3438rem; height: 2.7500rem\"></span> stays inline, and the line keeps its shape.</p>\n<p><code>$x$</code> in code and a fence:</p>\n<pre><code>$y$</code></pre>\n<p>Last paragraph, after the fence.</p>",
+  "checks": {
+    "all in one foreground colour": true,
+    "four math assets": true,
+    "invalid formula is an inline placeholder": false,
+    "no error card": true,
+    "one display formula": true,
+    "prices and code are not math": true,
+    "privacy caption shown once": false,
+    "three formulas are images": false
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 5,
+  "headings": 1,
+  "images": 4,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.2s MarkdownGlance.sublime-settings: enable_math = True",
+    "2.8s preview opened"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": true,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

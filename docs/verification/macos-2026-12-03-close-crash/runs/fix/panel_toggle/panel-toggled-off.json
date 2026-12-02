@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "its group went with it": true,
+    "no empty pane is left": true,
+    "the panel is gone": true,
+    "the preview came with its group": true,
+    "the source is still in the first group": true
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [
+    "2.2s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.7s phase source-only done",
+    "3.8s phase panel-toggled-on done",
+    "7.7s phase preview-opened done"
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

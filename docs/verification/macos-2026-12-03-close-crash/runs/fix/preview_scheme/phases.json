@@ -1,0 +1,37 @@
+[
+  {
+    "name": "follow-open",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "follow",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "light",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "missing",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "editor-switch",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "cleared",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "restore",
+    "screenshot": false,
+    "timeout": 90
+  }
+]

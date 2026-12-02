@@ -1,0 +1,39 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"task-lists\">Task lists</h1>\n<ul class=\"task-list\">\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox\"></span> unchecked bullet</li>\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox mg-task-checkbox-checked\">\u2713</span> checked bullet</li>\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox mg-task-checkbox-checked\">\u2713</span> capital X</li>\n<li>plain bullet in the same list<ul class=\"task-list\">\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox\"></span> nested unchecked</li>\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox mg-task-checkbox-checked\">\u2713</span> nested checked</li>\n</ul>\n</li>\n</ul>\n<div class=\"task-list mg-ordered-list\">\n<div class=\"task-list-item mg-ordered-item\">1. <span class=\"mg-task-checkbox mg-task-checkbox-checked\">\u2713</span> checked parent<div class=\"task-list mg-ordered-list\">\n<div class=\"task-list-item mg-ordered-item\">1. <span class=\"mg-task-checkbox\"></span> unchecked child</div>\n</div>\n</div>\n</div>\n<ul class=\"task-list\">\n<li>[ ]</li>\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox mg-task-checkbox-checked\">\u2713</span> <strong>bold</strong> and <code>code</code> and a <a href=\"#task-lists\">link</a></li>\n</ul>\n<blockquote>\n<ul class=\"task-list\">\n<li class=\"task-list-item\"><span class=\"mg-task-checkbox\"></span> inside a quote</li>\n</ul>\n</blockquote>\n<div class=\"md-table\"><div class=\"md-table-row md-table-head md-table-rule\"><span class=\"md-table-cell\">a\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0</span><span class=\"md-table-cell\">b</span></div><div class=\"md-table-row\"><span class=\"md-table-cell\">[ ] cell\u00a0\u00a0</span><span class=\"md-table-cell\">[x] cell</span></div></div>\n<p>Raw: <span class=\"mg-task-checkbox mg-task-checkbox-checked\">\u2713</span></p>\n<pre><code>- [ ] in a fence</code></pre>",
+  "checks": {
+    "empty item, table cell and fence stay text": true,
+    "four unchecked boxes": true,
+    "no error card": true,
+    "no input left": true,
+    "seven bulleted task items": true,
+    "six checked boxes": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 1,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.8s preview opened",
+    "3.4s phase dark done",
+    "6.2s Preferences.sublime-settings: color_scheme = 'Breakers.sublime-color-scheme'"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#fcfdfd",
+    "foreground": "#333333",
+    "is_dark": false
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

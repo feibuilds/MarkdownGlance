@@ -1,0 +1,401 @@
+{
+  "head": {
+    "embedded_suite": {
+      "result": "fail",
+      "evidence": "embedded_suite-20261203-101154",
+      "runs": 2,
+      "failed_checks": [
+        "suite: suite passed (567 run, 2 failures, 8 errors, 2 skipped)"
+      ],
+      "timed_out": []
+    },
+    "preview": {
+      "result": "pass",
+      "evidence": "preview-20261203-101225",
+      "runs": 12,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "tasklist": {
+      "result": "pass",
+      "evidence": "tasklist-20261203-101233",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_scheme": {
+      "result": "pass",
+      "evidence": "preview_scheme-20261203-101248",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "goto_anything": {
+      "result": "pass",
+      "evidence": "goto_anything-20261203-103012",
+      "runs": 5,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "symlink_links": {
+      "result": "pass",
+      "evidence": "symlink_links-20261203-101355",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "highlight": {
+      "result": "pass",
+      "evidence": "highlight-20261203-101411",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "supsub": {
+      "result": "pass",
+      "evidence": "supsub-20261203-101428",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "math": {
+      "result": "fail",
+      "evidence": "math-20261203-101435",
+      "runs": 1,
+      "failed_checks": [
+        "math-on: invalid formula is an inline placeholder",
+        "math-on: privacy caption shown once",
+        "math-on: three formulas are images",
+        "light-scheme: still three images"
+      ],
+      "timed_out": []
+    },
+    "svg_render": {
+      "result": "pass",
+      "evidence": "svg_render-20261203-101454",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "follow_focus": {
+      "result": "pass",
+      "evidence": "follow_focus-20261203-101512",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_toggle": {
+      "result": "pass",
+      "evidence": "panel_toggle-20261203-101539",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_switch": {
+      "result": "pass",
+      "evidence": "preview_switch-20261203-101600",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_navigation": {
+      "result": "pass",
+      "evidence": "panel_navigation-20261203-101619",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "keyboard_scroll": {
+      "result": "pass",
+      "evidence": "keyboard_scroll-20261203-101633",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "zoom_reach": {
+      "result": "pass",
+      "evidence": "zoom_reach-20261203-102900",
+      "runs": 3,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "render_failure": {
+      "result": "pass",
+      "evidence": "render_failure-20261203-101713",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "stale_libraries": {
+      "result": "pass",
+      "evidence": "stale_libraries-20261203-101720",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    }
+  },
+  "v080": {
+    "embedded_suite": {
+      "result": "fail",
+      "evidence": "embedded_suite-20261203-101159",
+      "runs": 2,
+      "failed_checks": [
+        "suite: suite passed (547 run, 2 failures, 8 errors, 2 skipped)"
+      ],
+      "timed_out": []
+    },
+    "preview": {
+      "result": "pass",
+      "evidence": "preview-20261203-101734",
+      "runs": 10,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "tasklist": {
+      "result": "fail",
+      "evidence": "tasklist-20261203-101743",
+      "runs": 2,
+      "failed_checks": [
+        "dark: four unchecked boxes",
+        "dark: seven bulleted task items",
+        "dark: six checked boxes",
+        "light: four unchecked boxes",
+        "light: seven bulleted task items",
+        "light: six checked boxes",
+        "zoomed: four unchecked boxes",
+        "zoomed: seven bulleted task items",
+        "zoomed: six checked boxes"
+      ],
+      "timed_out": []
+    },
+    "preview_scheme": {
+      "result": "fail",
+      "evidence": "preview_scheme-20261203-101758",
+      "runs": 1,
+      "failed_checks": [
+        "light: code recoloured",
+        "light: panel surface on the light scheme",
+        "light: preview surface on the light scheme",
+        "light: preview surface resolves light",
+        "light: theme is the light scheme's"
+      ],
+      "timed_out": [
+        "light",
+        "missing (missing)",
+        "editor-switch (missing)",
+        "cleared (missing)",
+        "restore (missing)"
+      ]
+    },
+    "goto_anything": {
+      "result": "fail",
+      "evidence": "goto_anything-20261203-101946",
+      "runs": 1,
+      "failed_checks": [
+        "browse: gamma rendered",
+        "browse: no error card",
+        "browse: preview shows toc-gamma.md",
+        "enter: no error card",
+        "enter: preview shows toc-gamma.md",
+        "enter: recorded by its path"
+      ],
+      "timed_out": [
+        "browse",
+        "enter"
+      ]
+    },
+    "symlink_links": {
+      "result": "fail",
+      "evidence": "symlink_links-20261203-102048",
+      "runs": 1,
+      "failed_checks": [
+        "click-b: b.md opens as /tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/v080/evidence/symlink_links-20261203-102048/links/project/docs/b.md"
+      ],
+      "timed_out": []
+    },
+    "highlight": {
+      "result": "pass",
+      "evidence": "highlight-20261203-102103",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "supsub": {
+      "result": "pass",
+      "evidence": "supsub-20261203-102121",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "math": {
+      "result": "fail",
+      "evidence": "math-20261203-102128",
+      "runs": 1,
+      "failed_checks": [
+        "math-on: invalid formula is an inline placeholder",
+        "math-on: privacy caption shown once",
+        "math-on: three formulas are images",
+        "light-scheme: still three images"
+      ],
+      "timed_out": []
+    },
+    "svg_render": {
+      "result": "pass",
+      "evidence": "svg_render-20261203-102147",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "follow_focus": {
+      "result": "pass",
+      "evidence": "follow_focus-20261203-102203",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_toggle": {
+      "result": "pass",
+      "evidence": "panel_toggle-20261203-102230",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_switch": {
+      "result": "pass",
+      "evidence": "preview_switch-20261203-102250",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_navigation": {
+      "result": "pass",
+      "evidence": "panel_navigation-20261203-102310",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "keyboard_scroll": {
+      "result": "pass",
+      "evidence": "keyboard_scroll-20261203-102324",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "zoom_reach": {
+      "result": "pass",
+      "evidence": "zoom_reach-20261203-102920",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "render_failure": {
+      "result": "pass",
+      "evidence": "render_failure-20261203-102404",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "stale_libraries": {
+      "result": "pass",
+      "evidence": "stale_libraries-20261203-102412",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    }
+  },
+  "head4200": {
+    "embedded_suite": {
+      "result": "fail",
+      "evidence": "embedded_suite-20261203-101205",
+      "runs": 2,
+      "failed_checks": [
+        "suite: suite passed (567 run, 2 failures, 8 errors, 2 skipped)"
+      ],
+      "timed_out": []
+    },
+    "preview": {
+      "result": "pass",
+      "evidence": "preview-20261203-102425",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "tasklist": {
+      "result": "pass",
+      "evidence": "tasklist-20261203-102434",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_scheme": {
+      "result": "pass",
+      "evidence": "preview_scheme-20261203-102449",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "goto_anything": {
+      "result": "pass",
+      "evidence": "goto_anything-20261203-102512",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "symlink_links": {
+      "result": "pass",
+      "evidence": "symlink_links-20261203-102539",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "highlight": {
+      "result": "pass",
+      "evidence": "highlight-20261203-102555",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "supsub": {
+      "result": "pass",
+      "evidence": "supsub-20261203-102612",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "follow_focus": {
+      "result": "pass",
+      "evidence": "follow_focus-20261203-102620",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_navigation": {
+      "result": "pass",
+      "evidence": "panel_navigation-20261203-102649",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "keyboard_scroll": {
+      "result": "pass",
+      "evidence": "keyboard_scroll-20261203-102702",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "zoom_reach": {
+      "result": "pass",
+      "evidence": "zoom_reach-20261203-102933",
+      "runs": 2,
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "render_failure": {
+      "result": "pass",
+      "evidence": "render_failure-20261203-102742",
+      "runs": 1,
+      "failed_checks": [],
+      "timed_out": []
+    }
+  }
+}

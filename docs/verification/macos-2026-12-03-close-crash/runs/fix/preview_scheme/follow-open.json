@@ -1,0 +1,31 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"fenced-code\">Fenced code</h1>\n<p>Each fence below names its language, and is coloured the way the editor\ncolours it inside this file.</p>\n<pre><code class=\"python\"><span style=\"color: #c695c6; font-style: italic\">def </span><span style=\"color: #5fb4b4\">hello_world</span><span style=\"color: #ffffff\">(</span><span style=\"color: #f9ae58\">name</span><span style=\"color: #a6acb9\">: </span><span style=\"color: #6699cc; font-style: italic\">str </span><span style=\"color: #f97b58\">= </span><span style=\"color: #5fb4b4\">&quot;</span><span style=\"color: #99c794\">World</span><span style=\"color: #5fb4b4\">&quot;</span><span style=\"color: #ffffff\">) </span><span style=\"color: #a6acb9\">-&gt; </span><span style=\"color: #ec5f66; font-style: italic\">None</span><span style=\"color: #ffffff\">:<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #a6acb9\">&quot;&quot;&quot;Greet someone.&quot;&quot;&quot;<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #6699cc; font-style: italic\">print</span><span style=\"color: #ffffff\">(</span><span style=\"color: #c695c6; font-style: italic\">f</span><span style=\"color: #5fb4b4\">&quot;</span><span style=\"color: #99c794\">Hello, </span><span style=\"color: #ffffff\">{</span>name<span style=\"color: #ffffff\">}</span><span style=\"color: #99c794\">!</span><span style=\"color: #5fb4b4\">&quot;</span><span style=\"color: #ffffff\">)\u00a0\u00a0</span><span style=\"color: #a6acb9\"># issue 7<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #c695c6\">return </span><span style=\"color: #ec5f66; font-style: italic\">None</span></code></pre>\n<pre><code class=\"js\"><span style=\"color: #c695c6; font-style: italic\">const </span><span style=\"color: #5fb4b4\">greet </span><span style=\"color: #f97b58\">= </span><span style=\"color: #ffffff\">(</span><span style=\"color: #f9ae58\">name</span><span style=\"color: #ffffff\">) </span><span style=\"color: #c695c6; font-style: italic\">=&gt; </span><span style=\"color: #5fb4b4\">`</span><span style=\"color: #99c794\">Hello, </span><span style=\"color: #ffffff\">${</span>name<span style=\"color: #ffffff\">}</span><span style=\"color: #99c794\">!</span><span style=\"color: #5fb4b4\">`</span><span style=\"color: #a6acb9\">;<br /></span><span style=\"color: #c695c6\">export default </span><span style=\"color: #ffffff\">{ </span>greet<span style=\"color: #a6acb9\">, </span>answer<span style=\"color: #a6acb9\">: </span><span style=\"color: #f9ae58\">42 </span><span style=\"color: #ffffff\">}</span><span style=\"color: #a6acb9\">;</span></code></pre>\n<pre><code class=\"sh\"><span style=\"color: #c695c6\">for </span>f <span style=\"color: #c695c6\">in *</span><span style=\"color: #99c794\">.md</span><span style=\"color: #a6acb9\">; </span><span style=\"color: #c695c6\">do<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #6699cc; font-style: italic\">echo </span><span style=\"color: #5fb4b4\">&quot;$</span>f<span style=\"color: #5fb4b4\">&quot;<br /></span><span style=\"color: #c695c6\">done</span></code></pre>\n<pre><code class=\"json\"><span style=\"color: #ffffff\">{</span><span style=\"color: #5fb4b4\">&quot;enable_syntax_highlighting&quot;</span><span style=\"color: #a6acb9\">: </span><span style=\"color: #ec5f66; font-style: italic\">true</span><span style=\"color: #a6acb9\">, </span><span style=\"color: #5fb4b4\">&quot;table_max_columns&quot;</span><span style=\"color: #a6acb9\">: </span><span style=\"color: #f9ae58\">200</span><span style=\"color: #ffffff\">}</span></code></pre>\n<ul>\n<li>\n<p>A fence inside a list item:</p>\n<pre><code class=\"diff\"><span style=\"color: #5fb4b4\">- </span><span style=\"color: #ec5f66\">plain<br /></span><span style=\"color: #5fb4b4\">+ </span><span style=\"color: #99c794\">coloured</span></code></pre>\n</li>\n</ul>\n<pre><code class=\"python\">fence <span style=\"color: #f97b58\">= </span><span style=\"color: #5fb4b4\">&quot;&quot;&quot;<br /></span><span style=\"color: #99c794\">```<br />not the end of the block<br />```<br /></span><span style=\"color: #5fb4b4\">&quot;&quot;&quot;</span></code></pre>\n<pre><code>No language: shown plain.</code></pre>\n<pre><code class=\"nosuchlanguage\">Unknown to the editor: shown plain.</code></pre>",
+  "checks": {},
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 1,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.1s Preferences.sublime-settings: color_scheme = 'Mariana.sublime-color-scheme'",
+    "2.8s preview opened"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

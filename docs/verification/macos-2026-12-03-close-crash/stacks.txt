@@ -1,0 +1,35 @@
+HEAD 665d032, the close key on the last Markdown file (close_source, phase close-alpha) -- pid 20072, Build 4215, EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000040
+    sublime_text OUTLINED_FUNCTION_3494
+    sublime_text group_data_source::pre_close(sheet*)
+    sublime_text sheet_list::group::remove_sheet(unsigned int, unsigned int)
+    sublime_text sheet_list::remove_sheet(sheet*, unsigned int)
+    sublime_text function<void (bool) &&>::operator()(bool) &&
+    sublime_text edit_window::close_file()
+    sublime_text edit_window::close()
+    sublime_text edit_window::try_run_command(substring, value const&, context_variable_map const&)
+    sublime_text route_message_using_input_focus(ui_message_type, void*, control*)
+    sublime_text window_input_automata_aspect::handle_event(px_event_t*)
+    sublime_text window_impl::handle_event(px_event_t*)
+    sublime_text send_event(px_window_t*, px_event_t*)
+    sublime_text -[PXView performKeyEquivalent:]
+    AppKit -[NSView performKeyEquivalent:]
+    AppKit -[NSWindow _commonPerformKeyEquivalent:conditionally:]
+    AppKit routeKeyEquivalent
+
+HEAD 665d032, Cmd+Q with a preview open, hot_exit off (quit_trials.sh head 5, trial 1) -- pid 42940, Build 4215, EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000040
+    sublime_text OUTLINED_FUNCTION_3494
+    sublime_text group_data_source::pre_close(sheet*)
+    sublime_text sheet_list::group::remove_sheet(unsigned int, unsigned int)
+    sublime_text sheet_list::remove_sheet(sheet*, unsigned int)
+    sublime_text close_sheets(px_window_t*, SP<sheet_list>, std::__1::vector<SP<sheet>, std::__1::allocator<SP<sheet>>>&&, unsigned int, function<void (bool) &&>&&, unsigned int)
+    sublime_text edit_window::try_close(session_data, function<void (bool) &&>&&)
+    sublime_text close_windows(session_data, std::__1::vector<SP<edit_window>, std::__1::allocator<SP<edit_window>>>&&, function<void (bool) &&>&&, unsigned long)
+    sublime_text window_list::try_quit(bool, session_data, function<void (bool) &&>&&)
+    sublime_text -[PXApplicationDelegate applicationShouldTerminate:]
+    sublime_text -[PXApplication terminate:]
+    AppKit -[NSApplication(NSResponder) sendAction:to:from:]
+    AppKit -[NSMenuItem _corePerformAction:]
+    AppKit _NSMenuPerformActionWithHighlighting
+    AppKit -[NSMenu _performKeyEquivalentForItemAtIndex:]
+    AppKit -[NSMenu performKeyEquivalent:]
+    AppKit routeKeyEquivalent

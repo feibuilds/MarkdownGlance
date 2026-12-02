@@ -1,0 +1,111 @@
+#!/usr/bin/python3 -I
+"""xdotool, as far as the run-markdownglance scenarios use it, on macOS.
+
+Every event goes to the test instance only (CGEventPostToPid), whose pid the
+driver writes to $MDGLANCE_PIDFILE. The Linux `ctrl` is the macOS `cmd`, as
+the package's OSX keymap and mousemap spell it with `super`.
+"""
+import os
+import subprocess
+import sys
+import time
+
+MT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin", "mactool")
+LOG = os.environ.get("MDGLANCE_SHIMLOG")
+POS = os.environ["MDGLANCE_PIDFILE"] + ".mouse"
+PID = open(os.environ["MDGLANCE_PIDFILE"]).read().strip()
+NAMES = {"page_down": "pagedown", "page_up": "pageup", "next": "pagedown", "prior": "pageup",
+         "equal": "equals", "plus": "equals", "kp_add": "equals", "kp_subtract": "minus"}
+MODS = {"ctrl": "cmd", "control": "cmd", "control_l": "cmd", "super": "cmd", "shift": "shift",
+        "alt": "alt"}
+
+
+def log(*parts):
+    if LOG:
+        with open(LOG, "a") as handle:
+            handle.write("{:.2f} {}\n".format(time.time(), " ".join(map(str, parts))))
+
+
+def combo(text):
+    parts = text.split("+")
+    key = parts[-1].lower()
+    mods = [MODS[p.lower()] for p in parts[:-1]]
+    return "+".join(mods + [NAMES.get(key, key)])
+
+
+def windows():
+    out = subprocess.check_output([MT, "windows", PID], text=True).splitlines()
+    rows = [line.split(" ", 5) for line in out if line.strip()]
+    rows.sort(key=lambda r: -int(r[3]) * int(r[4]))
+    return rows
+
+
+def main(argv):
+    held = []
+    i = 0
+    while i < len(argv):
+        cmd = argv[i]
+        i += 1
+        if cmd == "key":
+            keys = []
+            while i < len(argv) and argv[i] not in ("sleep", "type", "key", "mousemove", "keydown", "keyup", "click"):
+                if argv[i] == "--delay":
+                    i += 2
+                    continue
+                if not argv[i].startswith("--"):
+                    keys.append(combo(argv[i]))
+                i += 1
+            log("key", keys)
+            subprocess.call([MT, "key", PID] + [k for key in keys for k in (key, "80")])
+        elif cmd == "type":
+            delay = "60"
+            if argv[i] == "--delay":
+                delay = argv[i + 1]
+                i += 2
+            log("type", argv[i])
+            subprocess.call([MT, "type", PID, argv[i], delay])
+            i += 1
+        elif cmd == "sleep":
+            time.sleep(float(argv[i]))
+            i += 1
+        elif cmd == "mousemove":
+            while argv[i].startswith("--"):
+                i += 1
+            x, y = argv[i], argv[i + 1]
+            i += 2
+            open(POS, "w").write(x + " " + y)
+            log("move", x, y)
+            subprocess.call([MT, "move", PID, x, y])
+        elif cmd in ("keydown", "keyup"):
+            mod = MODS[argv[i].lower()]
+            i += 1
+            if cmd == "keydown":
+                held.append(mod)
+            elif mod in held:
+                held.remove(mod)
+        elif cmd == "click":
+            button = argv[i]
+            i += 1
+            x, y = open(POS).read().split()
+            lines = {"4": "1", "5": "-1"}.get(button)
+            if lines is None:
+                raise SystemExit("click {} not supported".format(button))
+            log("scroll", x, y, lines, held)
+            subprocess.call([MT, os.environ.get("MDGLANCE_SCROLL", "scroll"), PID, x, y, lines] + (["+".join(held)] if held else []))
+        elif cmd == "search":
+            while i < len(argv) and argv[i].startswith("--"):
+                i += 2 if argv[i] in ("--pid", "--name", "--class") else 1
+            for row in windows():
+                print(row[0])
+            return
+        elif cmd == "getwindowgeometry":
+            wid = argv[-1]
+            for row in windows():
+                if row[0] == wid:
+                    print("WINDOW={}\nX={}\nY={}\nWIDTH={}\nHEIGHT={}\nSCREEN=0".format(*row[:5]))
+            return
+        else:
+            raise SystemExit("xdotool shim: unsupported " + cmd)
+
+
+main(sys.argv[1:])

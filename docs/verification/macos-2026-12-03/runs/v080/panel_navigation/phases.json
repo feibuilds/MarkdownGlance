@@ -1,0 +1,22 @@
+[
+  {
+    "name": "open",
+    "screenshot": false,
+    "timeout": 30
+  },
+  {
+    "name": "aim",
+    "screenshot": false,
+    "timeout": 10
+  },
+  {
+    "name": "outline-entry-clicked",
+    "screenshot": true,
+    "timeout": 10
+  },
+  {
+    "name": "contents-entry-clicked",
+    "screenshot": true,
+    "timeout": 10
+  }
+]

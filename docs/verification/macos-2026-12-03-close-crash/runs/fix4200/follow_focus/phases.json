@@ -1,0 +1,32 @@
+[
+  {
+    "name": "alpha-only",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "beta-opened",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "alpha-source-focused",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "alpha-panel-focused",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "preview-focused",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "gamma-opened",
+    "screenshot": true,
+    "timeout": 90
+  }
+]

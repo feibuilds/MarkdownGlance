@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "the preview is gone": true,
+    "the source is still open": true,
+    "the window is back to one group": true
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [
+    "2.3s MarkdownGlance.sublime-settings: enable_toc = False",
+    "3.0s phase source-only done",
+    "4.1s phase panel-toggled-on done",
+    "8.1s phase preview-opened done",
+    "12.2s phase panel-toggled-off done"
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

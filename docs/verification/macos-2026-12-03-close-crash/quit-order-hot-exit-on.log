@@ -1,0 +1,8 @@
+on_pre_close_window 2
+on_pre_close source
+on_pre_close Preview: hello
+on_pre_close_window 2
+on_pre_close source
+on_pre_close source
+on_pre_close Preview: hello
+on_pre_close Preview: hello

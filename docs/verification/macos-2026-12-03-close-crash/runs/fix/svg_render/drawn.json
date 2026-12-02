@@ -1,0 +1,76 @@
+{
+  "assets": [
+    {
+      "background": null,
+      "colour": null,
+      "display": false,
+      "host": "/Users/liup/dev/MarkdownGlance/.claude/skills/run-markdownglance/fixtures/logo.svg",
+      "label": "local_image:logo.svg:21947bae"
+    },
+    {
+      "background": null,
+      "colour": null,
+      "display": false,
+      "host": "https://img.shields.io/badge/build-passing-brightgreen.svg",
+      "label": "remote_image:img.shields.io:71c523e2"
+    },
+    {
+      "background": null,
+      "colour": null,
+      "display": false,
+      "host": "/Users/liup/dev/MarkdownGlance/.claude/skills/run-markdownglance/fixtures/checker.png",
+      "label": "local_image:checker.png:4027eb3c"
+    },
+    {
+      "background": null,
+      "colour": null,
+      "display": false,
+      "host": "/Users/liup/dev/MarkdownGlance/.claude/skills/run-markdownglance/fixtures/photo.webp",
+      "label": "local_image:photo.webp:3e23769c"
+    },
+    {
+      "background": null,
+      "colour": null,
+      "display": false,
+      "host": "/Users/liup/dev/MarkdownGlance/.claude/skills/run-markdownglance/fixtures/no-such-file.png",
+      "label": "local_image:no-such-file.png:66cb04ff"
+    }
+  ],
+  "block_placeholders": 2,
+  "body_html": "<h1 id=\"svg-in-the-preview\">SVG in the preview</h1>\n<p>A local drawing, with a sibling PNG referenced from inside it:</p>\n<p><img src=\"data:REDACTED\" alt=\"a local drawing\" width=\"180\" height=\"60\" style=\"width: 11.2500rem; height: 3.7500rem\"></p>\n<p>A remote badge, the shape most READMEs start with:</p>\n<p><img src=\"data:REDACTED\" alt=\"CI\" width=\"88\" height=\"20\" style=\"width: 5.5000rem; height: 1.2500rem\"></p>\n<p>A PNG beside them, as the control:</p>\n<p><img src=\"data:REDACTED\" alt=\"checker\" width=\"160\" height=\"64\" style=\"width: 10.0000rem; height: 4.0000rem\"></p>\n<p>A format nothing here draws, which must still name itself:</p>\n<p><div class=\"mdglance-asset-placeholder\"><strong>Not a PNG, JPEG or GIF</strong><br /><span>The preview cannot draw it; Open in Browser can.</span></div></p>\n<p>A path that really is missing, which must keep saying so:</p>\n<p><div class=\"mdglance-asset-placeholder\"><strong>Unavailable</strong></div></p>",
+  "checks": {
+    "no error card": true,
+    "nothing asks for a renderer": true,
+    "the missing file is still unavailable": true,
+    "the two svgs and the png are images": true,
+    "the webp still names its format": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 5,
+  "headings": 1,
+  "images": 3,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.1s MarkdownGlance.sublime-settings: svg_renderer_path = '/nonexistent/resvg'",
+    "2.7s preview opened",
+    "3.3s phase no-renderer done",
+    "7.2s resvg on the PATH: '/opt/homebrew/bin/resvg'",
+    "7.2s MarkdownGlance.sublime-settings: svg_renderer_path = '/opt/homebrew/bin/resvg'"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 1
+}

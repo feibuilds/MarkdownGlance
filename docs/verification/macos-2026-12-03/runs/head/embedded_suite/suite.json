@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "suite passed (567 run, 2 failures, 8 errors, 2 skipped)": false
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

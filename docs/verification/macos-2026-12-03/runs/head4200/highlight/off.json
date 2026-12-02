@@ -1,0 +1,39 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"fenced-code\">Fenced code</h1>\n<p>Each fence below names its language, and is coloured the way the editor\ncolours it inside this file.</p>\n<pre><code class=\"python\">def hello_world(name: str = &quot;World&quot;) -&gt; None:<br />\u00a0\u00a0\u00a0\u00a0&quot;&quot;&quot;Greet someone.&quot;&quot;&quot;<br />\u00a0\u00a0\u00a0\u00a0print(f&quot;Hello, {name}!&quot;)\u00a0\u00a0# issue 7<br />\u00a0\u00a0\u00a0\u00a0return None</code></pre>\n\n<pre><code class=\"js\">const greet = (name) =&gt; `Hello, ${name}!`;<br />export default { greet, answer: 42 };</code></pre>\n\n<pre><code class=\"sh\">for f in *.md; do<br />\u00a0\u00a0\u00a0\u00a0echo &quot;$f&quot;<br />done</code></pre>\n\n<pre><code class=\"json\">{&quot;enable_syntax_highlighting&quot;: true, &quot;table_max_columns&quot;: 200}</code></pre>\n\n<ul>\n<li>\n<p>A fence inside a list item:</p>\n<pre><code class=\"diff\">- plain<br />+ coloured</code></pre>\n\n</li>\n</ul>\n<pre><code class=\"python\">fence = &quot;&quot;&quot;<br />```<br />not the end of the block<br />```<br />&quot;&quot;&quot;</code></pre>\n\n<pre><code>No language: shown plain.</code></pre>\n\n<pre><code class=\"nosuchlanguage\">Unknown to the editor: shown plain.</code></pre>",
+  "checks": {
+    "document not marked highlighted": true,
+    "eight blocks still": true,
+    "no styled run": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 3,
+  "headings": 1,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.8s preview opened",
+    "3.4s phase dark done",
+    "6.8s Preferences.sublime-settings: color_scheme = 'Breakers.sublime-color-scheme'",
+    "7.3s phase light done",
+    "11.3s phase diagnostics done",
+    "11.8s MarkdownGlance.sublime-settings: enable_syntax_highlighting = False"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#fcfdfd",
+    "foreground": "#333333",
+    "is_dark": false
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

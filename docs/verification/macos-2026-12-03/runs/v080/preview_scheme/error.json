@@ -1,0 +1,14 @@
+{
+  "log": [
+    "2.2s Preferences.sublime-settings: color_scheme = 'Mariana.sublime-color-scheme'",
+    "2.8s preview opened",
+    "3.3s phase follow-open done",
+    "4.5s phase follow done",
+    "8.4s MarkdownGlance.sublime-settings: color_scheme = 'Breakers.sublime-color-scheme'",
+    "98.6s phase light timed out",
+    "102.0s MarkdownGlance.sublime-settings: color_scheme = 'Nope.sublime-color-scheme'",
+    "102.6s error: AttributeError: 'RenderSettings' object has no attribute 'color_scheme'"
+  ],
+  "phase": "missing",
+  "traceback": "Traceback (most recent call last):\n  File \"/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/v080/home/Library/Application Support/Sublime Text/Packages/MdglanceProbe/probe.py\", line 196, in tick\n    self.step()\n    ~~~~~~~~~^^\n  File \"/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/v080/home/Library/Application Support/Sublime Text/Packages/MdglanceProbe/probe.py\", line 246, in step\n    checks = self.current.check(ctx, snap) if self.current.check else {}\n             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/Users/liup/dev/MarkdownGlance/.claude/skills/run-markdownglance/scenarios/preview_scheme.py\", line 145, in check_missing\n    \"the name is dropped\": _container(ctx).settings.get().color_scheme == \"\",\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'RenderSettings' object has no attribute 'color_scheme'\n"
+}

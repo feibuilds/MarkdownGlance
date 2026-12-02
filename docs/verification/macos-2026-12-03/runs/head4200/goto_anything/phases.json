@@ -1,0 +1,27 @@
+[
+  {
+    "name": "alpha",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "source",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "browse",
+    "screenshot": true,
+    "timeout": 20
+  },
+  {
+    "name": "escape",
+    "screenshot": true,
+    "timeout": 15
+  },
+  {
+    "name": "enter",
+    "screenshot": true,
+    "timeout": 25
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "named for the document": true,
+    "no preview was opened": true,
+    "one panel": true,
+    "shows the outline": true,
+    "two groups": true
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [
+    "2.2s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.7s phase source-only done"
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

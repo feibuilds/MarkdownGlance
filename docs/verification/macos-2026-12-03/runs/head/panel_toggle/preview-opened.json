@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "shows the contents with the setting off": true,
+    "still one panel": true,
+    "three groups": true
+  },
+  "generation": null,
+  "loading": 0,
+  "log": [
+    "2.1s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.7s phase source-only done",
+    "3.8s phase panel-toggled-on done"
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

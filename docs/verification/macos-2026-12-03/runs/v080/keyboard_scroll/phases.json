@@ -1,0 +1,97 @@
+[
+  {
+    "name": "open",
+    "screenshot": false,
+    "timeout": 30
+  },
+  {
+    "name": "preview-0",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-1",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-2",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-3",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-4",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-5",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-6",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-7",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-8",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "preview-9",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "refocus",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "refocused",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "source",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "panel-open",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "panel-end",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "zoom",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "zoomed-down",
+    "screenshot": false,
+    "timeout": 8
+  },
+  {
+    "name": "report",
+    "screenshot": true,
+    "timeout": 8
+  }
+]

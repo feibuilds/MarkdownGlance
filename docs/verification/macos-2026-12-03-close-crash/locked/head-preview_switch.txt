@@ -1,0 +1,18 @@
+sublime_text pid 65760, evidence /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head/evidence/preview_switch-20261203-114345
+could not create image from window
+could not create image from window
+could not create image from window
+sublime_text exit status 139
+long             done      generation=1 (no screenshot)
+short            done      generation=1 (no screenshot)
+back-to-long     TIMED OUT generation=1 (no screenshot)
+scrolled         done      generation=1 (no screenshot)
+    [ok] one preview surface
+    [ok] the long document scrolled
+switched-away    done      generation=1 (no screenshot)
+    [FAIL] it starts at the top, not where the other was
+    [ok] the short document is on the surface
+switched-back    TIMED OUT generation=1 (no screenshot)
+    [ok] and so is where it was scrolled to
+    [FAIL] the long document is back
+RESULT: FAIL - /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head/evidence/preview_switch-20261203-114345

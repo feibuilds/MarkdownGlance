@@ -1,0 +1,33 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"raised-and-lowered-text\">Raised and lowered text</h1>\n<p>Water is H<span class=\"sub\">2</span>O and the area is x<span class=\"sup\">2</span> + y<span class=\"sup\">2</span>.</p>\n<p>A footnote mark<span class=\"sup\">1</span> at the end of a sentence, and E = mc<span class=\"sup\">2</span>.</p>\n<h2 id=\"heading-with-103-in-it\">Heading with 10<span class=\"sup\">3</span> in it</h2>\n<p>Plain line below to show the baseline.</p>",
+  "checks": {
+    "headings found": true,
+    "no error card": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 2,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "3.0s preview opened"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

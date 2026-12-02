@@ -1,0 +1,17 @@
+[
+  {
+    "name": "no-renderer",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "drawn",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "svg-off",
+    "screenshot": true,
+    "timeout": 90
+  }
+]

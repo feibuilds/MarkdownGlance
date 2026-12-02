@@ -1,0 +1,45 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"fenced-code\">Fenced code</h1>\n<p>Each fence below names its language, and is coloured the way the editor\ncolours it inside this file.</p>\n<pre><code class=\"python\"><span style=\"color: #67d8ef; font-style: italic\">def </span><span style=\"color: #a6e22c\">hello_world</span>(<span style=\"color: #fd9621; font-style: italic\">name</span>: <span style=\"color: #67d8ef; font-style: italic\">str </span><span style=\"color: #f92472\">= </span><span style=\"color: #e7db74\">&quot;World&quot;</span>) -&gt; <span style=\"color: #ac80ff\">None</span>:<br />\u00a0\u00a0\u00a0\u00a0<span style=\"color: #74705d\">&quot;&quot;&quot;Greet someone.&quot;&quot;&quot;<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #67d8ef\">print</span>(<span style=\"color: #67d8ef; font-style: italic\">f</span><span style=\"color: #e7db74\">&quot;Hello, </span>{name}<span style=\"color: #e7db74\">!&quot;</span>)\u00a0\u00a0<span style=\"color: #74705d\"># issue 7<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #f92472\">return </span><span style=\"color: #ac80ff\">None</span></code></pre>\n\n<pre><code class=\"js\"><span style=\"color: #67d8ef; font-style: italic\">const </span><span style=\"color: #a6e22c\">greet </span><span style=\"color: #f92472\">= </span>(<span style=\"color: #fd9621; font-style: italic\">name</span>) <span style=\"color: #67d8ef; font-style: italic\">=&gt; </span><span style=\"color: #e7db74\">`Hello, </span>${name}<span style=\"color: #e7db74\">!`</span>;<br /><span style=\"color: #f92472\">export default </span>{ greet, answer: <span style=\"color: #ac80ff\">42 </span>};</code></pre>\n\n<pre><code class=\"sh\"><span style=\"color: #f92472\">for </span>f <span style=\"color: #f92472\">in </span><span style=\"color: #ac80ff\">*</span><span style=\"color: #e7db74\">.md</span>; <span style=\"color: #f92472\">do<br />\u00a0\u00a0\u00a0\u00a0</span><span style=\"color: #67d8ef\">echo </span><span style=\"color: #e7db74\">&quot;</span>$f<span style=\"color: #e7db74\">&quot;<br /></span><span style=\"color: #f92472\">done</span></code></pre>\n\n<pre><code class=\"json\">{<span style=\"color: #fd9621\">&quot;enable_syntax_highlighting&quot;</span>: <span style=\"color: #ac80ff\">true</span>, <span style=\"color: #fd9621\">&quot;table_max_columns&quot;</span>: <span style=\"color: #ac80ff\">200</span>}</code></pre>\n\n<ul>\n<li>\n<p>A fence inside a list item:</p>\n<pre><code class=\"diff\"><span style=\"color: #f92472\">- plain<br /></span><span style=\"color: #a6e22c\">+ coloured</span></code></pre>\n\n</li>\n</ul>\n<pre><code class=\"python\">fence <span style=\"color: #f92472\">= </span><span style=\"color: #e7db74\">&quot;&quot;&quot;<br />```<br />not the end of the block<br />```<br />&quot;&quot;&quot;</span></code></pre>\n\n<pre><code>No language: shown plain.</code></pre>\n\n<pre><code class=\"nosuchlanguage\">Unknown to the editor: shown plain.</code></pre>",
+  "checks": {
+    "panel on the editor's scheme": true,
+    "preview on the editor's scheme": true,
+    "theme matches the source": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 7,
+  "headings": 1,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.1s Preferences.sublime-settings: color_scheme = 'Mariana.sublime-color-scheme'",
+    "2.8s preview opened",
+    "3.4s phase follow-open done",
+    "4.5s phase follow done",
+    "7.3s MarkdownGlance.sublime-settings: color_scheme = 'Breakers.sublime-color-scheme'",
+    "7.9s phase light done",
+    "11.3s MarkdownGlance.sublime-settings: color_scheme = 'Nope.sublime-color-scheme'",
+    "11.9s phase missing done",
+    "12.4s MarkdownGlance.sublime-settings: color_scheme = 'Breakers.sublime-color-scheme'",
+    "12.4s Preferences.sublime-settings: color_scheme = 'Monokai.sublime-color-scheme'",
+    "12.9s phase editor-switch done",
+    "16.3s MarkdownGlance.sublime-settings: color_scheme = ''"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#282923",
+    "foreground": "#f8f8f2",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

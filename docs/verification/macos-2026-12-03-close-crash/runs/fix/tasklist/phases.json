@@ -1,0 +1,17 @@
+[
+  {
+    "name": "dark",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "light",
+    "screenshot": true,
+    "timeout": 20
+  },
+  {
+    "name": "zoomed",
+    "screenshot": true,
+    "timeout": 20
+  }
+]

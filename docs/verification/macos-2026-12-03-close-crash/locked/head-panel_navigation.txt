@@ -1,0 +1,18 @@
+sublime_text pid 67073, evidence /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head/evidence/panel_navigation-20261203-114505
+could not create image from window
+could not create image from window
+sublime_text exit status 139
+open             done      generation=1 (no screenshot)
+aim              TIMED OUT generation=2 (no screenshot)
+outline-entry-clicked done      generation=2 (no screenshot)
+    [ok] and so did the preview
+    [ok] every heading aligned
+    [ok] the caret went to the section
+    [ok] the focus stayed on the source
+    [ok] the panel was on its outline half
+contents-entry-clicked done      generation=2 (no screenshot)
+    [ok] and the caret came with it
+    [ok] the focus stayed on the preview
+    [ok] the panel was on its contents half
+    [ok] the preview went back up
+RESULT: FAIL - /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head/evidence/panel_navigation-20261203-114505

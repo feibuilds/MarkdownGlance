@@ -1,0 +1,38 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"alpha-document\">Alpha document</h1>\n<p>A document whose only job is to be one of two open previews, each with a\ntable of contents of its own, so that the tab in front of the shared\ntable-of-contents group can be checked against the focused document.</p>\n<h2 id=\"alpha-one\">Alpha one</h2>\n<p>Text.</p>\n<h2 id=\"alpha-two\">Alpha two</h2>\n<p>Text.</p>\n<h2 id=\"alpha-three\">Alpha three</h2>\n<p>Text.</p>",
+  "checks": {
+    "one preview surface": true,
+    "the long document scrolled": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 4,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.2s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.8s preview opened",
+    "3.4s phase long done",
+    "4.5s preview opened",
+    "5.1s phase short done",
+    "6.2s phase back-to-long done"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

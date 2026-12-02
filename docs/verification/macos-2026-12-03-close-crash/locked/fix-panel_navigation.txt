@@ -1,0 +1,18 @@
+sublime_text pid 69380, evidence /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix/evidence/panel_navigation-20261203-114718
+shot outline-entry-clicked.png
+shot contents-entry-clicked.png
+sublime_text exit status 0
+open             done      generation=1 (no screenshot)
+aim              done      generation=2 (no screenshot)
+outline-entry-clicked done      generation=3 outline-entry-clicked.png
+    [ok] and so did the preview
+    [ok] every heading aligned
+    [ok] the caret went to the section
+    [ok] the focus stayed on the source
+    [ok] the panel was on its outline half
+contents-entry-clicked done      generation=3 contents-entry-clicked.png
+    [ok] and the caret came with it
+    [ok] the focus stayed on the preview
+    [ok] the panel was on its contents half
+    [ok] the preview went back up
+RESULT: PASS - /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix/evidence/panel_navigation-20261203-114718

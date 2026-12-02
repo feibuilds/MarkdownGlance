@@ -1,0 +1,18 @@
+sublime_text pid 68011, evidence /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix/evidence/preview_switch-20261203-114559
+shot scrolled.png
+shot switched-away.png
+shot switched-back.png
+sublime_text exit status 0
+long             done      generation=1 (no screenshot)
+short            done      generation=1 (no screenshot)
+back-to-long     TIMED OUT generation=1 (no screenshot)
+scrolled         done      generation=1 scrolled.png
+    [ok] one preview surface
+    [ok] the long document scrolled
+switched-away    done      generation=1 switched-away.png
+    [FAIL] it starts at the top, not where the other was
+    [ok] the short document is on the surface
+switched-back    TIMED OUT generation=1 switched-back.png
+    [ok] and so is where it was scrolled to
+    [FAIL] the long document is back
+RESULT: FAIL - /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix/evidence/preview_switch-20261203-114559

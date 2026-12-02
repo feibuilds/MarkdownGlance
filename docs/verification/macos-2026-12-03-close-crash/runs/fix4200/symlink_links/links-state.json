@@ -1,0 +1,15 @@
+{
+  "base_path": "/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links/project/docs",
+  "expected_out": "/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links/outside.md",
+  "href_../outside.md": "subl:mdglance_open_relative {\"token\":\"HDyB417ZIqkbRE0-AwZgqKDSaE1yNbCa\",\"path\":1}",
+  "href_b.md": "subl:mdglance_open_relative {\"token\":\"HDyB417ZIqkbRE0-AwZgqKDSaE1yNbCa\",\"path\":0}",
+  "logical": "/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links",
+  "opened_../outside.md": [
+    "/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links/outside.md"
+  ],
+  "opened_b.md": [
+    "/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links/project/docs/b.md"
+  ],
+  "real": "/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links",
+  "source_file": "/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/evidence/symlink_links-20261203-113844/links/project/docs/a.md"
+}

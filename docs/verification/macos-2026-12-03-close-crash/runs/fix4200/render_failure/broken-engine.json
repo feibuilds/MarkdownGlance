@@ -1,0 +1,42 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "",
+  "checks": {
+    "card names the exception": true,
+    "card names the library": true,
+    "card names the stage": true,
+    "card says where the traceback is": true,
+    "diagnostics carry the traceback": true,
+    "diagnostics name the stage": true,
+    "diagnostics report both libraries": true,
+    "error card painted": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": null,
+  "headings": 0,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.9s preview opened",
+    "3.6s card: , .mdglance-asset-placeholder { display: block; border: 0.12rem solid var(--preview-border); margin: 0.8rem 0; padding: 0.7rem; } .mdglance-error { border-left-width: 0.35rem; }",
+    "3.6s last_error: {\"message\": \"ModuleNotFoundError: No module named 'pymdownx.superfences'\", \"stage\": \"parse\", \"traceback\": [\"Traceback (most recent call last):\", \"  File \\\"/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/home/Library/Application Suppor",
+    "3.6s libraries: {\"Markdown\": {\"location\": \"/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/home/Library/Application Support/Sublime Text/Lib/python38/markdown\", \"version\": \"3.2.2\"}, \"pymdown-extensions\": {\"location\": \"/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix4200/home/Library/Application Support/Sublime Text/Lib/python38/pymdownx\", \"version\": \"8.1.1\"}}"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

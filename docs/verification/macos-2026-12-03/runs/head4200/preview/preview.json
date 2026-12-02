@@ -1,0 +1,43 @@
+{
+  "assets": [
+    {
+      "background": null,
+      "colour": null,
+      "display": false,
+      "host": "/Users/liup/dev/MarkdownGlance/.claude/skills/run-markdownglance/fixtures/checker.png",
+      "label": "local_image:checker.png:4027eb3c"
+    }
+  ],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"preview-check\">Preview check</h1>\n<p>Paragraph with <em>emphasis</em>, <strong>strong</strong>, <code>code</code> and a <a href=\"https://example.test\">link</a>.</p>\n<h2 id=\"a-table\">A table</h2>\n<div class=\"md-table\"><div class=\"md-table-row md-table-head md-table-rule\"><span class=\"md-table-cell\">Column\u00a0\u00a0</span><span class=\"md-table-cell\">Value</span></div><div class=\"md-table-row md-table-row-end\"><span class=\"md-table-cell\">one\u00a0\u00a0\u00a0\u00a0\u00a0</span><span class=\"md-table-cell\">\u00a0\u00a0\u00a0\u00a01</span></div><div class=\"md-table-row\"><span class=\"md-table-cell\">two\u00a0\u00a0\u00a0\u00a0\u00a0</span><span class=\"md-table-cell\">\u00a0\u00a0\u00a022</span></div></div>\n<h2 id=\"an-image\">An image</h2>\n<p><img src=\"data:REDACTED\" alt=\"checker\" width=\"160\" height=\"64\" style=\"width: 10.0000rem; height: 4.0000rem\"></p>\n<ul>\n<li>a list</li>\n<li>with two items</li>\n</ul>\n<pre><code class=\"python\"><span style=\"color: #6699cc; font-style: italic\">print</span><span style=\"color: #ffffff\">(</span><span style=\"color: #5fb4b4\">&quot;</span><span style=\"color: #99c794\">fenced</span><span style=\"color: #5fb4b4\">&quot;</span><span style=\"color: #ffffff\">)</span></code></pre>",
+  "checks": {
+    "headings found": true,
+    "local image rendered": true,
+    "no error card": true,
+    "no placeholder": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 3,
+  "images": 1,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.8s preview opened"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

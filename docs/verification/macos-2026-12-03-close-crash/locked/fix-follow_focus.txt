@@ -1,0 +1,55 @@
+sublime_text pid 69649, evidence /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix/evidence/follow_focus-20261203-114732
+shot alpha-only.png
+shot beta-opened.png
+shot alpha-source-focused.png
+shot alpha-panel-focused.png
+shot preview-focused.png
+shot gamma-opened.png
+sublime_text exit status 0
+alpha-only       done      generation=1 alpha-only.png
+beta-opened      done      generation=1 beta-opened.png
+    [ok] one panel tab
+    [ok] one preview tab
+    [ok] panel in front is toc-beta
+    [ok] panel shows the contents
+    [ok] preview is painted with toc-beta
+    [ok] preview is titled toc-beta
+    [ok] three groups, not four
+    [ok] two documents, one panel tab
+    [ok] two documents, one preview tab
+alpha-source-focused done      generation=1 alpha-source-focused.png
+    [ok] focus stayed put
+    [ok] one panel tab
+    [ok] one preview tab
+    [ok] panel in front is toc-alpha
+    [ok] panel shows the outline
+    [ok] preview is painted with toc-alpha
+    [ok] preview is titled toc-alpha
+alpha-panel-focused done      generation=1 alpha-panel-focused.png
+    [ok] focus stayed put
+    [ok] one panel tab
+    [ok] one preview tab
+    [ok] panel in front is toc-alpha
+    [ok] panel shows the outline
+    [ok] preview is painted with toc-alpha
+    [ok] preview is titled toc-alpha
+preview-focused  done      generation=1 preview-focused.png
+    [ok] focus stayed put
+    [ok] one panel tab
+    [ok] one preview tab
+    [ok] panel in front is toc-alpha
+    [ok] panel shows the contents
+    [ok] preview is painted with toc-alpha
+    [ok] preview is titled toc-alpha
+gamma-opened     done      generation=1 gamma-opened.png
+    [ok] focus stayed put
+    [ok] one panel tab
+    [ok] one preview tab
+    [ok] panel in front is toc-gamma
+    [ok] panel shows the outline
+    [ok] preview is painted with toc-gamma
+    [ok] preview is titled toc-gamma
+    [ok] still three groups
+    [ok] three documents, still one panel tab
+    [ok] three documents, still one preview tab
+RESULT: PASS - /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/fix/evidence/follow_focus-20261203-114732

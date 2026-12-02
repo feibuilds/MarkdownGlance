@@ -8,6 +8,8 @@ or manual test plan passed. Later fixes need new evidence.
 
 | Record | Revision | Environment and coverage | Outcome and limits |
 | --- | --- | --- | --- |
+| [macOS close crash, 2026-12-03](macos-2026-12-03-close-crash.md) | `ef9ac00`, tested as the same change on `665d032` | macOS 27 arm64 / ST 4215 and 4200; close-key and Cmd+Q trials judged by exit status; minimal plugin; scenario matrix | 0.8.0 and HEAD crash on closing the last Markdown file with a preview open; the fix 0 of 32, and every scenario passes on both builds with a clean exit. |
+| [macOS, 2026-12-03](macos-2026-12-03.md) | `fae0c4d` (0.8.0) against `665d032` | macOS 27 arm64 / ST 4215 and 4200; 17 skill scenarios plus links through a folder link; embedded suite | New commits pass; 0.8.0 fails exactly on them. Pre-existing crash on quit with a preview open found; its counts are corrected by the close-crash record. Package Control upgrade not exercised. |
 | [Windows, 2026-09-06](windows-2026-09-06.md) | `cfdaf25`, 0.4.2 | Windows 11 / ST 4200; steps 6, 9, 10, 12 and math from step 7; Linux layout confirmation | Two defects found; 70 export/math checks pass; 58 expected-behaviour checks pass and six confirm defects. Browser anchor clicks unverified. |
 | [Linux manual, 2026-09-06](manual-2026-09-06.md) | `4597f58`, 0.4.1 | Linux / ST 4200; steps 12–15 | Installation, library recovery and coexistence pass; synthetic HTTP browser checks pass; original `file://` navigation unverified. |
 | [Release 0.4.2](release-0.4.2.md) | `d0f3181` plus release metadata | Linux / ST 4200; two Python/library pairs; Chrome export rendering | 295 tests per pair, native math and contract checks pass; full manual matrix not rerun. |

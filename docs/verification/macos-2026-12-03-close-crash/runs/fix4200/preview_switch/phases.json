@@ -1,0 +1,32 @@
+[
+  {
+    "name": "long",
+    "screenshot": false,
+    "timeout": 30
+  },
+  {
+    "name": "short",
+    "screenshot": false,
+    "timeout": 30
+  },
+  {
+    "name": "back-to-long",
+    "screenshot": false,
+    "timeout": 30
+  },
+  {
+    "name": "scrolled",
+    "screenshot": true,
+    "timeout": 30
+  },
+  {
+    "name": "switched-away",
+    "screenshot": true,
+    "timeout": 30
+  },
+  {
+    "name": "switched-back",
+    "screenshot": true,
+    "timeout": 30
+  }
+]

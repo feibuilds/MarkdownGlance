@@ -1,0 +1,37 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"alpha\">Alpha</h1>\n<p>See <a href=\"subl:mdglance_open_relative {&quot;token&quot;:&quot;ulBifeUh7TKFWI-oZa8i8GRl5-ODkqiL&quot;,&quot;path&quot;:0}\">the neighbour</a> and <a href=\"subl:mdglance_open_relative {&quot;token&quot;:&quot;ulBifeUh7TKFWI-oZa8i8GRl5-ODkqiL&quot;,&quot;path&quot;:1}\">the outside</a>.</p>",
+  "checks": {
+    "../outside.md opens at its real path /private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head4200/evidence/symlink_links-20261203-102539/links/outside.md": true
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 1,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.2s opened /tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head4200/evidence/symlink_links-20261203-102539/links/project/docs/a.md",
+    "2.8s preview opened",
+    "3.4s phase rendered done",
+    "6.8s clicked b.md -> ['/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head4200/evidence/symlink_links-20261203-102539/links/project/docs/b.md']",
+    "7.4s phase click-b done",
+    "11.3s clicked ../outside.md -> ['/private/tmp/claude-501/-Users-liup-dev-MarkdownGlance/4f3f2d8b-476d-4210-a90a-556924eebc16/scratchpad/st/head4200/evidence/symlink_links-20261203-102539/links/outside.md']"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

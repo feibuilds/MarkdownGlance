@@ -1,0 +1,37 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"task-lists\">Task lists</h1>\n<ul>\n<li>[ ] unchecked bullet</li>\n<li>[x] checked bullet</li>\n<li>[X] capital X</li>\n<li>plain bullet in the same list<ul>\n<li>[ ] nested unchecked</li>\n<li>[x] nested checked</li>\n</ul>\n</li>\n</ul>\n<div class=\"mg-ordered-list\">\n<div class=\"mg-ordered-item\">1. [x] checked parent<div class=\"mg-ordered-list\">\n<div class=\"mg-ordered-item\">1. [ ] unchecked child</div>\n</div>\n</div>\n</div>\n<ul>\n<li>[ ]</li>\n<li>[x] <strong>bold</strong> and <code>code</code> and a <a href=\"#task-lists\">link</a></li>\n</ul>\n<blockquote>\n<ul>\n<li>[ ] inside a quote</li>\n</ul>\n</blockquote>\n<div class=\"md-table\"><div class=\"md-table-row md-table-head md-table-rule\"><span class=\"md-table-cell\">a\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0</span><span class=\"md-table-cell\">b</span></div><div class=\"md-table-row\"><span class=\"md-table-cell\">[ ] cell\u00a0\u00a0</span><span class=\"md-table-cell\">[x] cell</span></div></div>\n<p>Raw:  and </p>\n<pre><code>- [ ] in a fence</code></pre>",
+  "checks": {
+    "empty item, table cell and fence stay text": true,
+    "four unchecked boxes": false,
+    "no error card": true,
+    "no input left": true,
+    "seven bulleted task items": false,
+    "six checked boxes": false
+  },
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 1,
+  "images": 0,
+  "inline_placeholders": 0,
+  "loading": 0,
+  "log": [
+    "2.8s preview opened"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}

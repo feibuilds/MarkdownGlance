@@ -1,0 +1,95 @@
+Cmd+Q with a preview open: a real key event posted to the test instance only
+(harness/quit_trials.sh <label> 5 preview). CRASH = macOS wrote a crash report for that pid.
+
+head preview trial 1 pid 42940: CRASH
+head preview trial 2 pid 43607: clean
+head preview trial 3 pid 44065: CRASH
+head preview trial 4 pid 44616: CRASH
+head preview trial 5 pid 44913: CRASH
+v080 preview trial 1 pid 45251: CRASH
+v080 preview trial 2 pid 45883: CRASH
+v080 preview trial 3 pid 46222: CRASH
+v080 preview trial 4 pid 46524: CRASH
+v080 preview trial 5 pid 46965: CRASH
+
+Minimal plugin, MarkdownGlance not installed (harness/QuitRepro/quit_repro.py;
+harness/quit_trials.sh bare N harness/scenarios/quit_<mode>.py)
+
+bare quit_none.py trial 1 pid 49626: clean
+bare quit_none.py trial 2 pid 50295: clean
+bare quit_none.py trial 3 pid 50826: clean
+bare quit_none.py trial 4 pid 51385: clean
+bare quit_window.py trial 1 pid 51854: clean
+bare quit_window.py trial 2 pid 52291: clean
+bare quit_window.py trial 3 pid 52916: clean
+bare quit_window.py trial 4 pid 53482: clean
+bare quit_source.py trial 1 pid 53944: CRASH
+bare quit_source.py trial 2 pid 54327: CRASH
+bare quit_source.py trial 3 pid 54580: CRASH
+bare quit_source.py trial 4 pid 55154: CRASH
+bare quit_deferred.py trial 1 pid 55694: clean
+bare quit_deferred.py trial 2 pid 56160: clean
+bare quit_deferred.py trial 3 pid 56658: clean
+bare quit_deferred.py trial 4 pid 56917: clean
+bare quit_source_close.py trial 1 pid 57457: clean
+bare quit_source_close.py trial 2 pid 57894: clean
+bare quit_source_close.py trial 3 pid 58182: clean
+bare quit_source_layout.py trial 1 pid 58482: clean
+bare quit_source_layout.py trial 2 pid 58872: clean
+bare quit_source_layout.py trial 3 pid 59166: clean
+
+HEAD 665d032, Cmd+Q -- pid 42940, Build 4215, EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000040
+    sublime_text OUTLINED_FUNCTION_3494
+    sublime_text group_data_source::pre_close(sheet*)
+    sublime_text sheet_list::group::remove_sheet(unsigned int, unsigned int)
+    sublime_text sheet_list::remove_sheet(sheet*, unsigned int)
+    sublime_text close_sheets(px_window_t*, SP<sheet_list>, std::__1::vector<SP<sheet>, std::__1::allocator<SP<sheet>>>&&, unsigned int, function<void (bool) &&>&&, unsigned int)
+    sublime_text edit_window::try_close(session_data, function<void (bool) &&>&&)
+    sublime_text close_windows(session_data, std::__1::vector<SP<edit_window>, std::__1::allocator<SP<edit_window>>>&&, function<void (bool) &&>&&, unsigned long)
+    sublime_text window_list::try_quit(bool, session_data, function<void (bool) &&>&&)
+    sublime_text -[PXApplicationDelegate applicationShouldTerminate:]
+    sublime_text -[PXApplication terminate:]
+    AppKit -[NSApplication(NSResponder) sendAction:to:from:]
+    AppKit -[NSMenuItem _corePerformAction:]
+
+0.8.0 fae0c4d, Cmd+Q -- pid 46524, Build 4215, EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000040
+    sublime_text OUTLINED_FUNCTION_3494
+    sublime_text group_data_source::pre_close(sheet*)
+    sublime_text sheet_list::group::remove_sheet(unsigned int, unsigned int)
+    sublime_text sheet_list::remove_sheet(sheet*, unsigned int)
+    sublime_text close_sheets(px_window_t*, SP<sheet_list>, std::__1::vector<SP<sheet>, std::__1::allocator<SP<sheet>>>&&, unsigned int, function<void (bool) &&>&&, unsigned int)
+    sublime_text edit_window::try_close(session_data, function<void (bool) &&>&&)
+    sublime_text close_windows(session_data, std::__1::vector<SP<edit_window>, std::__1::allocator<SP<edit_window>>>&&, function<void (bool) &&>&&, unsigned long)
+    sublime_text window_list::try_quit(bool, session_data, function<void (bool) &&>&&)
+    sublime_text -[PXApplicationDelegate applicationShouldTerminate:]
+    sublime_text -[PXApplication terminate:]
+    AppKit -[NSApplication(NSResponder) sendAction:to:from:]
+    AppKit -[NSMenuItem _corePerformAction:]
+
+Minimal plugin, mode source, Cmd+Q -- pid 53944, Build 4215, EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000040
+    sublime_text OUTLINED_FUNCTION_3494
+    sublime_text group_data_source::pre_close(sheet*)
+    sublime_text sheet_list::group::remove_sheet(unsigned int, unsigned int)
+    sublime_text sheet_list::remove_sheet(sheet*, unsigned int)
+    sublime_text close_sheets(px_window_t*, SP<sheet_list>, std::__1::vector<SP<sheet>, std::__1::allocator<SP<sheet>>>&&, unsigned int, function<void (bool) &&>&&, unsigned int)
+    sublime_text edit_window::try_close(session_data, function<void (bool) &&>&&)
+    sublime_text close_windows(session_data, std::__1::vector<SP<edit_window>, std::__1::allocator<SP<edit_window>>>&&, function<void (bool) &&>&&, unsigned long)
+    sublime_text window_list::try_quit(bool, session_data, function<void (bool) &&>&&)
+    sublime_text -[PXApplicationDelegate applicationShouldTerminate:]
+    sublime_text -[PXApplication terminate:]
+    AppKit -[NSApplication(NSResponder) sendAction:to:from:]
+    AppKit -[NSMenuItem _corePerformAction:]
+
+HEAD 665d032 on build 4200, probe's sublime.run_command('exit') after the tasklist scenario -- pid 47768, Build 4200, EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000040
+    sublime_text OUTLINED_FUNCTION_3253
+    sublime_text group_data_source::pre_close(sheet*)
+    sublime_text sheet_list::group::remove_sheet(unsigned int, unsigned int)
+    sublime_text sheet_list::remove_sheet(sheet*, unsigned int)
+    sublime_text close_sheets(px_window_t*, SP<sheet_list>, std::__1::vector<SP<sheet>, std::__1::allocator<SP<sheet>>>&&, unsigned int, function<void (bool) &&>&&, unsigned int)
+    sublime_text edit_window::try_close(session_data, function<void (bool) &&>&&)
+    sublime_text close_windows(session_data, std::__1::vector<SP<edit_window>, std::__1::allocator<SP<edit_window>>>&&, function<void (bool) &&>&&, unsigned long)
+    sublime_text window_list::try_quit(bool, session_data, function<void (bool) &&>&&)
+    sublime_text exit_command::run(value const&)
+    sublime_text app_menu_delegate::run(char const*, px_window_t*, vec2 const*, bool, bool)
+    sublime_text handle_protocol_message(unsigned long, string_buffer const&)
+    sublime_text bool wait_for_reply<int>(shm_bundle*, reply_entry*, int*)

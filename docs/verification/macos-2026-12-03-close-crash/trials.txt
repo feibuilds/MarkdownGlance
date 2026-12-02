@@ -1,0 +1,86 @@
+# Cmd+Q, preview open
+fix preview trial 1 pid 34388 [setup RESULT: PASS]: clean
+fix preview trial 2 pid 34632 [setup RESULT: PASS]: clean
+fix preview trial 3 pid 35005 [setup RESULT: PASS]: clean
+fix preview trial 4 pid 35224 [setup RESULT: PASS]: clean
+fix preview trial 5 pid 35536 [setup RESULT: PASS]: clean
+fix preview trial 6 pid 35736 [setup RESULT: PASS]: clean
+fix preview trial 7 pid 35907 [setup RESULT: PASS]: clean
+fix preview trial 8 pid 36089 [setup RESULT: PASS]: clean
+v080 preview trial 1 pid 36264 [setup RESULT: PASS]: CRASH (SIGSEGV)
+v080 preview trial 2 pid 36485 [setup RESULT: PASS]: CRASH (SIGSEGV)
+v080 preview trial 3 pid 36657 [setup RESULT: PASS]: CRASH (SIGSEGV)
+fix quit_layout_source_focus.py trial 1 pid 36843 [setup RESULT: PASS]: clean
+fix quit_layout_source_focus.py trial 2 pid 37061 [setup RESULT: PASS]: clean
+fix quit_layout_source_focus.py trial 3 pid 37252 [setup RESULT: PASS]: clean
+head quit_layout_source_focus.py trial 1 pid 37465 [setup RESULT: PASS]: exit 138
+head quit_layout_source_focus.py trial 2 pid 37685 [setup RESULT: PASS]: CRASH (SIGSEGV)
+head quit_layout_source_focus.py trial 3 pid 37878 [setup RESULT: PASS]: CRASH (SIGSEGV)
+fix quit_layout_panel.py trial 1 pid 38076 [setup RESULT: PASS]: clean
+fix quit_layout_panel.py trial 2 pid 38281 [setup RESULT: PASS]: clean
+head quit_layout_panel.py trial 1 pid 38477 [setup RESULT: PASS]: CRASH (SIGSEGV)
+head quit_layout_panel.py trial 2 pid 38659 [setup RESULT: PASS]: CRASH (SIGSEGV)
+fix quit_layout_two.py trial 1 pid 38892 [setup RESULT: PASS]: clean
+fix quit_layout_two.py trial 2 pid 39085 [setup RESULT: PASS]: clean
+head quit_layout_two.py trial 1 pid 39295 [setup RESULT: PASS]: CRASH (SIGSEGV)
+head quit_layout_two.py trial 2 pid 39522 [setup RESULT: PASS]: CRASH (SIGSEGV)
+fix quit_layout_full.py trial 1 pid 39718 [setup RESULT: PASS]: clean
+fix quit_layout_full.py trial 2 pid 39903 [setup RESULT: PASS]: clean
+head quit_layout_full.py trial 1 pid 40134 [setup RESULT: PASS]: clean
+head quit_layout_full.py trial 2 pid 40467 [setup RESULT: PASS]: clean
+# Cmd+W on the last source
+fix close_last_preview.py trial 1 pid 40660 [RESULT: PASS]: clean
+fix close_last_preview.py trial 2 pid 40809 [RESULT: PASS]: clean
+fix close_last_preview.py trial 3 pid 40965 [RESULT: PASS]: clean
+fix close_last_preview.py trial 4 pid 41111 [RESULT: PASS]: clean
+head close_last_preview.py trial 1 pid 41259 [RESULT: FAIL]: CRASH (SIGSEGV)
+head close_last_preview.py trial 2 pid 41407 [RESULT: FAIL]: CRASH (SIGSEGV)
+head close_last_preview.py trial 3 pid 41576 [RESULT: FAIL]: CRASH (SIGSEGV)
+v080 close_last_preview.py trial 1 pid 41779 [RESULT: FAIL]: CRASH (SIGSEGV)
+v080 close_last_preview.py trial 2 pid 41952 [RESULT: FAIL]: CRASH (SIGSEGV)
+v080 close_last_preview.py trial 3 pid 42125 [RESULT: FAIL]: CRASH (SIGSEGV)
+fix close_last_panel.py trial 1 pid 42286 [RESULT: PASS]: clean
+fix close_last_panel.py trial 2 pid 42475 [RESULT: PASS]: clean
+fix close_last_panel.py trial 3 pid 42643 [RESULT: PASS]: clean
+fix close_last_panel.py trial 4 pid 42811 [RESULT: PASS]: clean
+head close_last_panel.py trial 1 pid 42971 [RESULT: FAIL]: CRASH (SIGSEGV)
+head close_last_panel.py trial 2 pid 43214 [RESULT: FAIL]: CRASH (SIGSEGV)
+head close_last_panel.py trial 3 pid 43395 [RESULT: FAIL]: CRASH (SIGSEGV)
+v080 close_last_panel.py trial 1 pid 43586 [RESULT: FAIL]: CRASH (SIGSEGV)
+v080 close_last_panel.py trial 2 pid 43778 [RESULT: FAIL]: CRASH (SIGSEGV)
+v080 close_last_panel.py trial 3 pid 43959 [RESULT: FAIL]: CRASH (SIGSEGV)
+# build 4200
+fix4200 preview trial 1 pid 44143 [setup RESULT: PASS]: clean
+fix4200 preview trial 2 pid 44301 [setup RESULT: PASS]: clean
+fix4200 preview trial 3 pid 44487 [setup RESULT: PASS]: clean
+fix4200 preview trial 4 pid 44658 [setup RESULT: PASS]: clean
+head4200 preview trial 1 pid 44822 [setup RESULT: PASS]: clean
+head4200 preview trial 2 pid 45002 [setup RESULT: PASS]: clean
+head4200 preview trial 3 pid 45194 [setup RESULT: PASS]: clean
+fix4200 close_last_preview.py trial 1 pid 45365 [RESULT: PASS]: clean
+fix4200 close_last_preview.py trial 2 pid 45512 [RESULT: PASS]: clean
+fix4200 close_last_preview.py trial 3 pid 45658 [RESULT: PASS]: clean
+head4200 close_last_preview.py trial 1 pid 45832 [RESULT: FAIL]: CRASH (SIGSEGV)
+head4200 close_last_preview.py trial 2 pid 45984 [RESULT: PASS]: clean
+head4200 close_last_preview.py trial 3 pid 46135 [RESULT: PASS]: clean
+# minimal plugin, no package
+bare quit_none.py trial 1 pid 46297 [setup RESULT: FAIL]: clean
+bare quit_none.py trial 2 pid 46532 [setup RESULT: PASS]: clean
+bare quit_none.py trial 3 pid 46700 [setup RESULT: PASS]: clean
+bare quit_window.py trial 1 pid 46860 [setup RESULT: PASS]: clean
+bare quit_window.py trial 2 pid 47057 [setup RESULT: PASS]: clean
+bare quit_window.py trial 3 pid 47224 [setup RESULT: PASS]: clean
+bare quit_source.py trial 1 pid 47395 [setup RESULT: PASS]: CRASH (SIGSEGV)
+bare quit_source.py trial 2 pid 47547 [setup RESULT: PASS]: CRASH (SIGSEGV)
+bare quit_source.py trial 3 pid 47748 [setup RESULT: PASS]: CRASH (SIGSEGV)
+bare quit_source_close.py trial 1 pid 47920 [setup RESULT: PASS]: clean
+bare quit_source_close.py trial 2 pid 48078 [setup RESULT: PASS]: clean
+bare quit_source_close.py trial 3 pid 48236 [setup RESULT: PASS]: clean
+bare quit_source_layout.py trial 1 pid 48436 [setup RESULT: PASS]: CRASH (SIGSEGV)
+bare quit_source_layout.py trial 2 pid 48621 [setup RESULT: PASS]: CRASH (SIGSEGV)
+bare quit_source_layout.py trial 3 pid 48802 [setup RESULT: PASS]: CRASH (SIGSEGV)
+bare quit_deferred.py trial 1 pid 48989 [setup RESULT: PASS]: clean
+bare quit_deferred.py trial 2 pid 49177 [setup RESULT: PASS]: clean
+bare quit_deferred.py trial 3 pid 49335 [setup RESULT: PASS]: clean
+
+[exited with code 0]

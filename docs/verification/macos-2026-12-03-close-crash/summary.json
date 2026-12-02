@@ -1,0 +1,260 @@
+{
+  "fix": {
+    "embedded_suite": {
+      "result": "fail",
+      "exit_status": "0",
+      "evidence": "embedded_suite-20261203-113043",
+      "failed_checks": [
+        "suite: suite passed (567 run, 2 failures, 7 errors, 2 skipped)"
+      ],
+      "timed_out": []
+    },
+    "close_source": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "close_source-20261203-113049",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "preview-20261203-113107",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "tasklist": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "tasklist-20261203-113116",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_scheme": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "preview_scheme-20261203-113132",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "goto_anything": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "goto_anything-20261203-113156",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "symlink_links": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "symlink_links-20261203-113223",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "highlight": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "highlight-20261203-113239",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "supsub": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "supsub-20261203-113255",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "math": {
+      "result": "fail",
+      "exit_status": "0",
+      "evidence": "math-20261203-113302",
+      "failed_checks": [
+        "math-on: invalid formula is an inline placeholder",
+        "math-on: privacy caption shown once",
+        "math-on: three formulas are images",
+        "light-scheme: still three images"
+      ],
+      "timed_out": []
+    },
+    "svg_render": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "svg_render-20261203-113323",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "follow_focus": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "follow_focus-20261203-114732",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_toggle": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "panel_toggle-20261203-113407",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_switch": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "preview_switch-20261203-120017",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_navigation": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "panel_navigation-20261203-114718",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "keyboard_scroll": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "keyboard_scroll-20261203-120402",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "zoom_reach": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "zoom_reach-20261203-115734",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "render_failure": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "render_failure-20261203-113623",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "stale_libraries": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "stale_libraries-20261203-113631",
+      "failed_checks": [],
+      "timed_out": []
+    }
+  },
+  "fix4200": {
+    "embedded_suite": {
+      "result": "fail",
+      "exit_status": "0",
+      "evidence": "embedded_suite-20261203-113645",
+      "failed_checks": [
+        "suite: suite passed (567 run, 2 failures, 7 errors, 2 skipped)"
+      ],
+      "timed_out": []
+    },
+    "close_source": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "close_source-20261203-113651",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "preview-20261203-113710",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "tasklist": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "tasklist-20261203-113718",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_scheme": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "preview_scheme-20261203-113734",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "goto_anything": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "goto_anything-20261203-115747",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "symlink_links": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "symlink_links-20261203-113844",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "highlight": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "highlight-20261203-113902",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "supsub": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "supsub-20261203-113920",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "follow_focus": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "follow_focus-20261203-115814",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_toggle": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "panel_toggle-20261203-113958",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "preview_switch": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "preview_switch-20261203-115841",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "panel_navigation": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "panel_navigation-20261203-115901",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "keyboard_scroll": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "keyboard_scroll-20261203-114204",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "zoom_reach": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "zoom_reach-20261203-115915",
+      "failed_checks": [],
+      "timed_out": []
+    },
+    "render_failure": {
+      "result": "pass",
+      "exit_status": "0",
+      "evidence": "render_failure-20261203-114248",
+      "failed_checks": [],
+      "timed_out": []
+    }
+  }
+}

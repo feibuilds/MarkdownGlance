@@ -1,0 +1,22 @@
+[
+  {
+    "name": "dark",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "light",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "diagnostics",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "off",
+    "screenshot": true,
+    "timeout": 90
+  }
+]

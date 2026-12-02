@@ -1,0 +1,27 @@
+[
+  {
+    "name": "source-only",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "panel-toggled-on",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "preview-opened",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "panel-toggled-off",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "preview-closed",
+    "screenshot": true,
+    "timeout": 90
+  }
+]
