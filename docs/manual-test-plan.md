@@ -89,11 +89,13 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    on it. Then open a third Markdown file that has never been previewed — from
    the sidebar and from Goto Anything, since a file opened that way is
    activated before it has a syntax — and confirm both follow it with the
-   caret still in the file you opened. Scroll one document's preview, switch
-   away and back, and confirm it comes back where you left it. Zoom, switch
-   documents, and confirm the zoom stays put. Repeat in Full Screen. Automated
-   as `run-markdownglance`'s `follow_focus` and `preview_switch` scenarios,
-   Side-by-Side only.
+   caret still in the file you opened. While Goto Anything is still open with
+   the file only highlighted, the preview must already show it, with no error
+   card; Escape must bring back the document you started from. Scroll one
+   document's preview, switch away and back, and confirm it comes back where
+   you left it. Zoom, switch documents, and confirm the zoom stays put. Repeat
+   in Full Screen. Automated as `run-markdownglance`'s `follow_focus`,
+   `preview_switch` and `goto_anything` scenarios, Side-by-Side only.
 11. Widths: with `auto_width` on, open a table of contents and an outline over
    documents with short headings and with one very long heading — no entry may
    wrap, and neither group may be wider than it was with the setting off. Drag

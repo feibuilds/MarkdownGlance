@@ -197,10 +197,13 @@ class Container:
         window = _window(session.window_id)
         if window is None:
             raise RuntimeError("source window is gone")
+        # A file Goto Anything is showing while the user types is a transient
+        # view, which `views()` leaves out unless asked; the preview follows
+        # it there like any other focused document.
         source = next(
             (
                 view
-                for view in window.views()
+                for view in window.views(include_transient=True)
                 if view.buffer_id() == session.source_buffer_id
             ),
             None,

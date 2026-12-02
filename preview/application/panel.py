@@ -607,7 +607,11 @@ class PanelController:
         if window is None or buffer_id is None:
             return None
         return next(
-            (view for view in window.views() if view.buffer_id() == buffer_id),
+            (
+                view
+                for view in window.views(include_transient=True)
+                if view.buffer_id() == buffer_id
+            ),
             None,
         )
 

@@ -63,6 +63,7 @@ class View:
         self._name = name
         self._filename = filename
         self.markdown = markdown
+        self.transient = False
         self._sheet = Sheet(identifier + 100, self)
         self._window = None
 
@@ -111,7 +112,11 @@ class Window:
     def get_view_index(self, view):
         return (0, 0)
 
-    def views(self):
+    def views(self, include_transient=False):
+        # Sublime leaves a transient view (the file Goto Anything is showing)
+        # out unless asked for it.
+        if self.source.transient and not include_transient:
+            return []
         return [self.source]
 
     def focus_view(self, view):
@@ -267,6 +272,19 @@ class Resolver:
         pass
 
 
+class Record:
+    """The window record (ADR 0018), keeping only the documents written."""
+
+    def __init__(self):
+        self.documents = []
+
+    def update_existing(self, window, document=None, zoom=None):
+        self.documents.append(document)
+
+    def read(self, window):
+        return {}
+
+
 class Panel:
     """The panel controller, as the use cases see it: a place to hand a
     rendered document and a close. It owns its own surface and lifetime."""
@@ -361,6 +379,19 @@ class UseCasesTest(Fixture):
         self.assertIsNone(self.stage())
         self.assertIn(preview_id, self.backend.closed)
         self.assertNotIn(self.source.sheet().id(), self.backend.closed)
+
+    def test_a_file_goto_anything_is_showing_is_recorded_by_its_path(self):
+        # Goto Anything shows the highlighted file in a transient view. Enter
+        # keeps that same view, so a None recorded now would outlive it and
+        # cost the preview its pane at the next start (ADR 0018).
+        self.usecases.record = Record()
+        self.source.transient = True
+
+        self.usecases.open_side_by_side(self.window)
+
+        self.assertEqual(
+            self.usecases.record.documents, [self.source.file_name()]
+        )
 
     def test_saved_unsaved_and_zoom_paths(self):
         unsaved = View(20, name="Untitled", filename=None)

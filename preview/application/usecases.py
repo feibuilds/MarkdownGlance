@@ -532,7 +532,7 @@ class UseCases:
         return next(
             (
                 view
-                for view in window.views()
+                for view in window.views(include_transient=True)
                 if view.buffer_id() == session.source_buffer_id
             ),
             None,

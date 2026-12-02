@@ -16,6 +16,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Browsing files in Goto Anything no longer breaks the preview.** With a
+  preview open, the file Goto Anything showed as you typed turned the preview
+  into *RuntimeError: source view is gone*, and the card stayed after you
+  pressed Enter. The preview now shows that file, and Escape brings back the
+  one you came from.
 - **A link clicked in the preview keeps the project's path to the file.** A
   document reached through a symlinked folder, such as `project/docs` linking
   to a folder kept elsewhere, used to open its linked documents by their real

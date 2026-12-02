@@ -45,6 +45,7 @@ class View:
 class Window:
     def __init__(self):
         self._views = []
+        self.transient = []
         self.active = None
         self.focused = []
         self._layout = {"cols": [0.0, 1.0], "rows": [0.0, 1.0], "cells": [[0, 0, 1, 1]]}
@@ -56,8 +57,10 @@ class Window:
         self._views.append(view)
         return view
 
-    def views(self):
-        return list(self._views)
+    def views(self, include_transient=False):
+        # Sublime leaves a transient view (the file Goto Anything is showing)
+        # out unless asked for it.
+        return list(self._views) + (list(self.transient) if include_transient else [])
 
     def layout(self):
         return self._layout
@@ -628,6 +631,17 @@ class OneRegionTest(PanelControllerTest):
 
         self.assertIn("Other", self.html())
         self.assertNotIn("One", self.html())
+
+    def test_a_file_goto_anything_is_showing_gets_its_headings(self):
+        # Goto Anything shows the highlighted file in a transient view, which
+        # Sublime lists only when asked for one.
+        self.render()
+        other = View(2, self.window, text="# Other\n\n## Two\n")
+        self.window.transient.append(other)
+
+        self.controller.focus_changed(self.focus(other))
+
+        self.assertIn("Other", self.html())
 
     def test_a_render_for_a_document_that_is_not_on_screen_paints_nothing(self):
         self.render()
