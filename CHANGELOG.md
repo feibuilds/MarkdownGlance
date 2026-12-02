@@ -13,6 +13,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   read-only; edit the source to change a task. Contributed by
   [@tikhomirov](https://github.com/tikhomirov) in
   [#17](https://github.com/feibuilds/MarkdownGlance/pull/17).
+- **The preview can have a colour scheme of its own.** `"color_scheme"` names
+  one the way Sublime Text's setting of that name does, such as
+  `"Breakers.sublime-color-scheme"`, to read a document in a light scheme while
+  you edit it in a dark one. The preview, the contents panel, fenced code,
+  Mermaid diagrams and formulas all use it. Empty, the default, follows the
+  editor as before; a name Sublime Text cannot find is reported in the console
+  and ignored. Requested by [@a1waysbeta](https://github.com/a1waysbeta) in
+  [#21](https://github.com/feibuilds/MarkdownGlance/issues/21); see
+  [ADR 0025](docs/adr/0025-the-preview-can-have-a-colour-scheme-of-its-own.md).
 
 ### Fixed
 

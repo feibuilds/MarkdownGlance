@@ -21,7 +21,7 @@ from ..assets import (
     NetworkPolicy,
     SvgRasteriser,
 )
-from ..domain.contracts import RenderRequest
+from ..domain.contracts import RenderRequest, ThemeSnapshot
 from ..domain.paths import HOST
 from ..presentation import window_record
 from ..presentation.layout import LayoutOwner
@@ -135,7 +135,7 @@ class Container:
             self.clock,
             _window,
             self.settings.get,
-            theme_snapshot,
+            self.theme,
             read_source,
             caret_row,
             reveal_line,
@@ -153,7 +153,7 @@ class Container:
             self.layout,
             self.snapshot,
             self.settings.get,
-            theme_snapshot,
+            self.theme,
             self.observe_theme,
             base_css,
             self.panel,
@@ -189,6 +189,12 @@ class Container:
             return False
         return self.mermaid_renderer.backend(self.settings.get()) is not None
 
+    def theme(self, source) -> ThemeSnapshot:
+        """What a preview of `source` is painted in: its own scheme, or the
+        one the `color_scheme` setting names. Everything that paints asks here.
+        """
+        return theme_snapshot(source, self.settings.get().color_scheme)
+
     def policy(self) -> NetworkPolicy:
         return NetworkPolicy(self.settings.get(), self.policy_revision)
 
@@ -216,7 +222,7 @@ class Container:
             if source.file_name()
             else HOST.normalise(folders[0]) if folders else None
         )
-        session.theme = theme_snapshot(source)
+        session.theme = self.theme(source)
         session.settings = self.settings.get()
         # Zoom and the table budget belong to the pane the document is shown
         # in, not to the document, so they come off the stage.

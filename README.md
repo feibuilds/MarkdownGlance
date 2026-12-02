@@ -181,6 +181,7 @@ Common options:
 | `svg_renderer_path` | Where that renderer is, when it is not on your `PATH` | `""` |
 | `enable_syntax_highlighting` | Colour fenced code the way the editor does | `true` |
 | `font_family` | The font for the preview's text, such as `"Inter"` | `""` |
+| `color_scheme` | A colour scheme for the preview, such as `"Breakers.sublime-color-scheme"` for a light one beside a dark editor; empty follows the editor | `""` |
 
 Before enabling diagrams or math, read [Network and privacy](#network-and-privacy).
 

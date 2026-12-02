@@ -97,6 +97,9 @@ class RenderSettings:
     auto_width: bool = True
     # A CSS font-family list for body text, "" for the stylesheet's own.
     font_family: str = ""
+    # A colour scheme for the preview and the contents panel, "" for the
+    # source's own. Known to exist: the adapter drops a name Sublime cannot find.
+    color_scheme: str = ""
     debug_logging: bool = False
 
 

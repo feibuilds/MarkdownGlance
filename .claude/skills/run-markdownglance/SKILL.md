@@ -74,6 +74,7 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh supsub          # raw <sup> and <sub> as raised and lowered spans
 .claude/skills/run-markdownglance/drive.sh highlight       # fenced code in the editor's colours, dark then light scheme, then off
 .claude/skills/run-markdownglance/drive.sh tasklist        # task-list boxes in place of bullets, dark, light, zoomed
+.claude/skills/run-markdownglance/drive.sh preview_scheme  # `color_scheme`: light preview and panel beside a dark editor, a missing name, editor switch, cleared
 .claude/skills/run-markdownglance/drive.sh render_failure  # a broken engine: the card names the stage and the exception, diagnostics carry the traceback
 .claude/skills/run-markdownglance/drive.sh stale_libraries # a Markdown left by another Python: the dialog and the card name the fix
 .claude/skills/run-markdownglance/drive.sh math --xvfb   # same, on a private X server

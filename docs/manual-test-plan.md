@@ -20,7 +20,13 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    `ui: select color scheme` -- preview, TOC and outline must all follow the
    Markdown-only one, including the strip of view below the content, and must
    move when either scheme is changed under an open preview. Exercise keyboard
-   and mouse zoom, then reset.
+   and mouse zoom, then reset. Then set `color_scheme` in the package settings
+   to a light scheme under a dark editor: preview, TOC, outline, fenced code
+   and any Mermaid diagram or formula go light, the source stays dark, and an
+   editor scheme change no longer moves them. A name that does not exist
+   leaves them following the editor, with a console line and no dialog;
+   emptying the setting hands them back. Automated, except Mermaid and math,
+   as the `preview_scheme` scenario.
 4. Check short, Unicode, malformed/raw HTML and 100 KiB documents. For TOC,
    test below-threshold, nested and duplicate headings and top/middle/bottom
    navigation.

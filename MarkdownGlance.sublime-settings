@@ -72,6 +72,15 @@
     // longest heading.
     "font_family": "",
 
+    // The colour scheme for the preview and the contents panel, named as
+    // Sublime Text's own "color_scheme" setting names one: a file name such as
+    // "Breakers.sublime-color-scheme", or a "Packages/..." path. Empty, they
+    // follow the colour scheme of the document they show. Set one to read a
+    // document in a light scheme while you edit it in a dark one; fenced code,
+    // Mermaid diagrams and formulas are drawn in it too. A name Sublime Text
+    // cannot find is reported in the console and ignored.
+    "color_scheme": "",
+
     // Diagnostics still redact document text and Mermaid URLs when enabled.
     "debug_logging": false
 }

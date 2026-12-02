@@ -250,6 +250,8 @@ class MdglanceCopyDiagnosticsCommand(sublime_plugin.WindowCommand):
                 # boolean.
                 "svg_renderer_found": container.svg_renderer_found(),
                 "enable_syntax_highlighting": settings.enable_syntax_highlighting,
+                # A `Packages/...` name, never a path on the user's disk.
+                "color_scheme": settings.color_scheme,
                 "toc_minimum_length": settings.toc_minimum_length,
                 "toc_minimum_headings": settings.toc_minimum_headings,
                 "debug_logging": settings.debug_logging,

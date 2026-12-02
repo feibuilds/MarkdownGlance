@@ -106,6 +106,21 @@ class DomainTest(unittest.TestCase):
             )
         self.assertEqual(len(warnings), 4)
 
+    def test_color_scheme_is_empty_by_default_and_taken_as_named(self):
+        # Whether the scheme exists is the adapter's question (`scheme_found`).
+        self.assertEqual(RenderSettings().color_scheme, "")
+        self.assertEqual(
+            parse_settings(
+                {"color_scheme": " Breakers.sublime-color-scheme "}
+            ).color_scheme,
+            "Breakers.sublime-color-scheme",
+        )
+        warnings = []
+        self.assertEqual(
+            parse_settings({"color_scheme": True}, warnings.append).color_scheme, ""
+        )
+        self.assertEqual(len(warnings), 1)
+
     def test_settings_are_frozen(self):
         with self.assertRaises(Exception):
             RenderSettings().update_delay_ms = 1

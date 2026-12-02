@@ -1,10 +1,11 @@
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Callable
 
 import sublime
 
 from ..domain.contracts import RenderSettings
 from ..domain.settings import parse_settings
+from .theme import scheme_found
 
 SETTING_KEYS = tuple(asdict(RenderSettings()).keys())
 RENDER_KEYS = frozenset(
@@ -27,6 +28,9 @@ RENDER_KEYS = frozenset(
         "toc_minimum_headings",
         "auto_width",
         "font_family",
+        # A Mermaid diagram, a formula and highlighted code carry colours
+        # fixed at the parse, so a new scheme needs a render, not a repaint.
+        "color_scheme",
     )
 )
 POLICY_KEYS = frozenset(
@@ -44,6 +48,10 @@ POLICY_KEYS = frozenset(
 )
 
 
+def _warn(message: str) -> None:
+    print("MarkdownGlance: " + message)
+
+
 class SettingsAdapter:
     def __init__(self, changed: Callable[[bool, bool], None]) -> None:
         self._settings = sublime.load_settings("MarkdownGlance.sublime-settings")
@@ -54,9 +62,18 @@ class SettingsAdapter:
     def _load(self) -> RenderSettings:
         defaults = asdict(RenderSettings())
         values = {key: self._settings.get(key, defaults[key]) for key in SETTING_KEYS}
-        return parse_settings(
-            values, lambda message: print("MarkdownGlance: " + message)
-        )
+        settings = parse_settings(values, _warn)
+        if settings.color_scheme and not scheme_found(
+            settings.color_scheme, sublime.find_resources
+        ):
+            # Checked once here rather than at each paint: put on a view, a
+            # name Sublime cannot find raises a modal dialog every time.
+            _warn(
+                "Colour scheme {!r} not found; the preview follows the "
+                "editor's".format(settings.color_scheme)
+            )
+            settings = replace(settings, color_scheme="")
+        return settings
 
     def _changed(self) -> None:
         previous = self._current

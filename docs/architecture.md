@@ -72,6 +72,15 @@ is written after `preview.css` by `renderer/stylesheet.py` and reaches what
 inherits from `body`, never code or tables. See
 [ADR 0022](adr/0022-the-preview-font-is-a-setting-not-a-stylesheet.md).
 
+Colours come from one `ThemeSnapshot` per paint, which `Container.theme`
+takes for every caller. It is the source's own palette and scheme settings,
+or, with `color_scheme` set, the palette of that scheme as Sublime resolves it
+in a hidden output panel that `adapter/theme.py` makes and destroys on the
+spot. The syntax is always the source's. `SettingsAdapter` drops a scheme name
+`sublime.find_resources` cannot find, because a view given one raises a modal
+dialog. See
+[ADR 0025](adr/0025-the-preview-can-have-a-colour-scheme-of-its-own.md).
+
 ## Reliability and safety
 
 Each immutable `RenderRequest` contains a generation. A session has at most one

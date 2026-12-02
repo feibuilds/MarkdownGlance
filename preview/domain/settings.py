@@ -113,6 +113,22 @@ def _font_family(
     )
 
 
+def _color_scheme(
+    values: Mapping[str, Any],
+    key: str,
+    default: str,
+    warn: Callable[[str], None],
+) -> str:
+    """A colour scheme as Sublime Text's own `color_scheme` setting names one:
+    a file name, a `Packages/...` path, or `auto`. Whether it exists is the
+    adapter's question, since only Sublime Text can answer it."""
+    value = values.get(key, default)
+    if not isinstance(value, str):
+        warn("Invalid setting {!r}; using default".format(key))
+        return default
+    return value.strip()
+
+
 def parse_settings(
     values: Mapping[str, Any], warn: Optional[Callable[[str], None]] = None
 ) -> RenderSettings:
@@ -231,5 +247,8 @@ def parse_settings(
         ),
         auto_width=_boolean(values, "auto_width", defaults.auto_width, report),
         font_family=_font_family(values, "font_family", defaults.font_family, report),
+        color_scheme=_color_scheme(
+            values, "color_scheme", defaults.color_scheme, report
+        ),
         debug_logging=_boolean(values, "debug_logging", defaults.debug_logging, report),
     )

@@ -13,6 +13,7 @@ from ..presentation.contexts import (
 )
 from .container import container
 from .highlighter import HIGHLIGHTER_KEY
+from .theme import PROBE_KEY
 
 CLOSE_COMMANDS = frozenset(
     (
@@ -34,10 +35,12 @@ def _ui(callback):
     sublime.set_timeout(callback, 0)
 
 
-def _highlighter_panel(view) -> bool:
-    """The hidden panel fenced code is tokenised in: a Markdown buffer, but
-    nobody's source, and gone again before the render that made it returns."""
-    return bool(view.settings().get(HIGHLIGHTER_KEY))
+def _hidden_panel(view) -> bool:
+    """One of the hidden panels this package makes and destroys again before
+    returning: the one fenced code is tokenised in, a Markdown buffer but
+    nobody's source, or the one the preview's colour scheme is resolved in."""
+    settings = view.settings()
+    return bool(settings.get(HIGHLIGHTER_KEY) or settings.get(PROBE_KEY))
 
 
 class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
@@ -46,7 +49,7 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
         return True
 
     def on_modified_async(self):
-        if _highlighter_panel(self.view):
+        if _hidden_panel(self.view):
             return
 
         def modified():
@@ -58,7 +61,7 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
         _ui(modified)
 
     def on_selection_modified_async(self):
-        if _highlighter_panel(self.view):
+        if _hidden_panel(self.view):
             return
         _ui(lambda: container.loaded and container.panel.sync_caret(self.view))
 
@@ -72,7 +75,7 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
         _ui(saved)
 
     def on_pre_close(self):
-        if not container.loaded or _highlighter_panel(self.view):
+        if not container.loaded or _hidden_panel(self.view):
             return
         if self.view.settings().has(OWNER_KEY):
             surface_id = self.view.id()
