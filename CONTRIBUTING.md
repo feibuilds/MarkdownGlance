@@ -53,6 +53,10 @@ screenshots behind. Its `SKILL.md` has the details.
 - Keep the commit subject in the imperative mood and under about 72 characters.
 - Note anything user-visible in [`CHANGELOG.md`](CHANGELOG.md) under
   *Unreleased*.
+- If an AI tool helped, say so in the pull request description. Credit it in
+  the commit with an `Assisted-by:` trailer, not `Co-authored-by:`, which is
+  for people. The repository's [`.claude/settings.json`](.claude/settings.json)
+  already stops Claude Code from adding its own `Co-authored-by:` line.
 
 ## Scope
 
