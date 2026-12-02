@@ -97,6 +97,25 @@ Unicode: 中文 café 😀
         self.assertNotIn("[x]", body)
         self.assertNotIn("[ ]", body)
 
+    def test_bullet_task_items_carry_the_class_that_hides_their_bullet(self):
+        # preview.css hides the bullet of `li.task-list-item` only; a plain
+        # item in the same list keeps it.
+        markdown = "- [ ] open\n- [x] done\n- [X] also done\n- plain\n"
+        body = render(request(markdown), FakeResolver()).body_html
+
+        self.assertIn(
+            '<li class="task-list-item"><span class="mg-task-checkbox"></span>'
+            " open</li>",
+            body,
+        )
+        checked = (
+            '<li class="task-list-item"><span class="mg-task-checkbox'
+            ' mg-task-checkbox-checked">✓</span> {}</li>'
+        )
+        self.assertIn(checked.format("done"), body)
+        self.assertIn(checked.format("also done"), body)
+        self.assertIn("<li>plain</li>", body)
+
     def test_duplicate_headings_have_stable_unique_slugs(self):
         document = render(request("# Same\n\n# Same\n\n## Same\n"), FakeResolver())
         self.assertEqual(

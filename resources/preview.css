@@ -152,6 +152,18 @@ li {
     font-weight: bold;
 }
 
+/* A task item shows its box where the bullet was, as GitHub does: minihtml
+   draws no bullet for a block, and the box moves back into the indent. An
+   ordered item is a div with number text (below), so it keeps its number. */
+li.task-list-item {
+    display: block;
+}
+
+li.task-list-item .mg-task-checkbox {
+    margin-left: -1.1rem;
+    margin-right: 0.2rem;
+}
+
 /* minihtml has no decimal list markers; the renderer inserts number text. */
 .mg-ordered-list {
     margin-left: 1.5rem;

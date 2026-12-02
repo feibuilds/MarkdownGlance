@@ -161,6 +161,13 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    plain. Type inside one block of a long document and confirm the preview
    keeps up. The `highlight` scenario of the run-markdownglance skill runs all
    of this but MarkdownEditing and the typing unattended.
+20. Task lists: preview `.claude/skills/run-markdownglance/fixtures/tasklist.md`.
+   Each `[ ]` and `[x]` item must show an empty or ticked box where its bullet
+   would be, with no bullet, and a numbered one its number before the box; the
+   plain item keeps its bullet, and the empty `* [ ]`, the table cells and the
+   fence keep their brackets as text. Check the tick is legible in default
+   dark and light and when zoomed in, on Windows and macOS as well as Linux.
+   The `tasklist` scenario of the run-markdownglance skill runs this on Linux.
 
 ## Automated prerequisites
 
