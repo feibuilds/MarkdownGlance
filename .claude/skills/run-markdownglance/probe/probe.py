@@ -32,7 +32,9 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
+import threading
 import time
 import traceback
 from collections import namedtuple
@@ -50,6 +52,221 @@ Phase = namedtuple("Phase", "name action done check screenshot timeout")
 def phase(name, action=None, done=None, check=None, screenshot=True, timeout=90):
     """One step of a scenario. See the module docstring."""
     return Phase(name, action, done, check, screenshot, timeout)
+
+
+# -- real input -----------------------------------------------------------------
+#
+# A keymap context, a mousemap and Goto Anything are invisible to
+# `window.run_command`: only real input reaches them. These send it the way a
+# user would -- xdotool on Linux, System Events and CoreGraphics on macOS -- on a
+# worker thread, so Sublime Text can draw meanwhile. A key is spelt as in a
+# keymap, with `primary` for Ctrl on Linux and Command on macOS:
+# "primary+p", "escape", "pagedown", "primary+equals".
+
+_XDOTOOL_KEYS = {
+    "escape": "Escape", "enter": "Return", "tab": "Tab", "up": "Up",
+    "down": "Down", "left": "Left", "right": "Right", "pageup": "Prior",
+    "pagedown": "Next", "home": "Home", "end": "End", "equals": "equal",
+}
+_XDOTOOL_MODIFIERS = {
+    "primary": "ctrl", "ctrl": "ctrl", "shift": "shift", "alt": "alt",
+    "super": "super",
+}
+_MAC_KEY_CODES = {
+    "escape": 53, "enter": 36, "tab": 48, "up": 126, "down": 125, "left": 123,
+    "right": 124, "pageup": 116, "pagedown": 121, "home": 115, "end": 119,
+    "equals": 24, "minus": 27,
+}
+_MAC_MODIFIERS = {
+    "primary": "command", "super": "command", "ctrl": "control",
+    "shift": "shift", "alt": "option",
+}
+_MAC_APP = '(first process whose bundle identifier starts with "com.sublimetext")'
+# What the last sends left behind: how many are still going, and what failed.
+INPUT = {"busy": 0, "errors": []}
+_input_lock = threading.Lock()
+
+
+class typed(str):
+    """Text to type a character at a time, as a step of `send`."""
+
+
+def _is_mac():
+    return sublime.platform() == "osx"
+
+
+def _xdotool_steps(steps):
+    for step in steps:
+        if isinstance(step, typed):
+            yield ["xdotool", "type", "--delay", "120", str(step)]
+        elif isinstance(step, (int, float)):
+            yield float(step)
+        else:
+            *modifiers, key = step.split("+")
+            chord = [_XDOTOOL_MODIFIERS[m] for m in modifiers]
+            chord.append(_XDOTOOL_KEYS.get(key, key))
+            yield ["xdotool", "key", "--clearmodifiers", "+".join(chord)]
+
+
+def _applescript(steps):
+    lines = ['tell application "System Events"', "set frontmost of {} to true".format(_MAC_APP)]
+    for step in steps:
+        if isinstance(step, typed):
+            for char in step:
+                lines.append('keystroke "{}"'.format(char.replace("\\", "\\\\").replace('"', '\\"')))
+                lines.append("delay 0.12")
+        elif isinstance(step, (int, float)):
+            lines.append("delay {}".format(step))
+        else:
+            *modifiers, key = step.split("+")
+            using = ""
+            if modifiers:
+                using = " using {{{}}}".format(
+                    ", ".join(_MAC_MODIFIERS[m] + " down" for m in modifiers)
+                )
+            if key in _MAC_KEY_CODES:
+                lines.append("key code {}{}".format(_MAC_KEY_CODES[key], using))
+            else:
+                lines.append('keystroke "{}"{}'.format(key, using))
+    lines.append("end tell")
+    return "\n".join(lines)
+
+
+def _call(argv):
+    result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if result.returncode != 0:
+        raise RuntimeError(
+            "{} exited {}: {}".format(
+                argv[0], result.returncode, result.stderr.decode("utf-8", "replace").strip()
+            )
+        )
+    return result.stdout.decode("utf-8", "replace")
+
+
+def _in_background(work):
+    with _input_lock:
+        INPUT["busy"] += 1
+
+    def run():
+        try:
+            work()
+        except Exception as error:  # noqa: BLE001 - kept for the phase's JSON
+            INPUT["errors"].append(repr(error))
+            print("MDGLANCE-PROBE input failed:", repr(error))
+        finally:
+            with _input_lock:
+                INPUT["busy"] -= 1
+
+    threading.Thread(target=run, daemon=True).start()
+
+
+def send(*steps):
+    """Press keys for real, in order, off the UI thread.
+
+    A step is a chord ("primary+p", "escape", "down"), a number of seconds to
+    wait, or `typed("text")`. `input_idle()` says when every send is over.
+    """
+
+    def work():
+        if _is_mac():
+            _call(["osascript", "-e", _applescript(steps)])
+            return
+        for step in _xdotool_steps(steps):
+            if isinstance(step, float):
+                time.sleep(step)
+            else:
+                _call(step)
+
+    _in_background(work)
+
+
+def input_idle():
+    """Every key and wheel sent so far has been delivered."""
+    return INPUT["busy"] == 0
+
+
+def window_frame():
+    """The editor window's x, y, width and height on the screen, in points."""
+    if _is_mac():
+        out = _call(
+            ["osascript", "-e", 'tell application "System Events" to get '
+             "{{position, size}} of window 1 of {}".format(_MAC_APP)]
+        )
+        return tuple(int(part) for part in out.replace(" ", "").strip().split(","))
+    out = _call(["xdotool", "search", "--all", "--onlyvisible", "--class", "sublime_text"])
+    for window_id in out.split():
+        info = _call(["xdotool", "getwindowgeometry", "--shell", window_id])
+        values = dict(line.split("=", 1) for line in info.strip().splitlines() if "=" in line)
+        if int(values["WIDTH"]) > 400:
+            return tuple(int(values[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+    raise RuntimeError("no Sublime Text window")
+
+
+def wheel(fx, fy, clicks=1, modifier="primary"):
+    """Turn the wheel `clicks` notches up (down if negative), a modifier held,
+    with the pointer at fractions (fx, fy) of the window frame."""
+
+    def work():
+        x, y, width, height = window_frame()
+        point = (int(x + width * fx), int(y + height * fy))
+        if _is_mac():
+            _mac_wheel(point, clicks, modifier)
+            return
+        held = _XDOTOOL_MODIFIERS[modifier]
+        _call(["xdotool", "mousemove", "--sync", str(point[0]), str(point[1])])
+        button = "4" if clicks > 0 else "5"
+        _call(["xdotool", "keydown", held] + ["click", button] * abs(clicks) + ["keyup", held])
+
+    _in_background(work)
+
+
+def _mac_wheel(point, clicks, modifier):
+    import ctypes
+
+    cg = ctypes.CDLL("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")
+
+    class CGPoint(ctypes.Structure):
+        _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double)]
+
+    event = ctypes.c_void_p
+    cg.CGEventCreateMouseEvent.restype = event
+    cg.CGEventCreateMouseEvent.argtypes = [event, ctypes.c_uint32, CGPoint, ctypes.c_uint32]
+    cg.CGEventCreateKeyboardEvent.restype = event
+    cg.CGEventCreateKeyboardEvent.argtypes = [event, ctypes.c_uint16, ctypes.c_bool]
+    # The non-variadic form: a variadic call is not safe through ctypes on arm64.
+    cg.CGEventCreateScrollWheelEvent2.restype = event
+    cg.CGEventCreateScrollWheelEvent2.argtypes = [
+        event, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32,
+    ]
+    cg.CGEventSetLocation.argtypes = [event, CGPoint]
+    cg.CGEventSetFlags.argtypes = [event, ctypes.c_uint64]
+    cg.CGEventPost.argtypes = [ctypes.c_uint32, event]
+    cg.CFRelease.argtypes = [event]
+    hid, mouse_moved, line_units = 0, 5, 1
+    flag, key_code = {
+        "primary": (1 << 20, 55), "super": (1 << 20, 55), "ctrl": (1 << 18, 59),
+        "shift": (1 << 17, 56), "alt": (1 << 19, 58),
+    }[modifier]
+    where = CGPoint(*point)
+
+    def post(created, flags=0):
+        if not created:
+            raise RuntimeError("CoreGraphics made no event")
+        if flags:
+            cg.CGEventSetFlags(created, flags)
+        cg.CGEventPost(hid, created)
+        cg.CFRelease(created)
+        time.sleep(0.1)
+
+    post(cg.CGEventCreateMouseEvent(None, mouse_moved, where, 0))
+    time.sleep(0.3)
+    post(cg.CGEventCreateKeyboardEvent(None, key_code, True), flag)
+    for _ in range(abs(clicks)):
+        scroll = cg.CGEventCreateScrollWheelEvent2(None, line_units, 1, 1 if clicks > 0 else -1, 0, 0)
+        if scroll:
+            cg.CGEventSetLocation(scroll, where)
+        post(scroll, flag)
+    post(cg.CGEventCreateKeyboardEvent(None, key_code, False))
 
 
 def _redact_locator(locator):
@@ -246,6 +463,7 @@ class Runner:
                 checks = self.current.check(ctx, snap) if self.current.check else {}
                 data["checks"] = {name: bool(value) for name, value in checks.items()}
                 data["log"] = list(ctx.log)
+                data["input_errors"] = list(INPUT["errors"])
                 ctx.write(self.current.name + ".json", data)
                 ctx.touch(self.current.name + ".done")
                 ctx.note(

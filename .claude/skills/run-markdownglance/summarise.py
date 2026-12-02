@@ -25,6 +25,7 @@ def main(evidence):
         return 1
     with open(phases_file, encoding="utf-8") as handle:
         phases = json.load(handle)
+    seen_errors = 0
     for entry in phases:
         name = entry["name"]
         path = os.path.join(evidence, name + ".json")
@@ -48,6 +49,11 @@ def main(evidence):
         for check, ok in sorted(data.get("checks", {}).items()):
             print("    [{}] {}".format("ok" if ok else "FAIL", check))
             failed = failed or not ok
+        # The list is the run's so far: print what this phase added.
+        errors = data.get("input_errors", [])
+        for error in errors[seen_errors:]:
+            print("    input failed: {}".format(error))
+        seen_errors = max(seen_errors, len(errors))
     print("RESULT:", "FAIL" if failed else "PASS", "-", evidence)
     return 1 if failed else 0
 

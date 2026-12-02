@@ -4,17 +4,14 @@ A surface is an empty buffer under one block phantom, so Sublime's own `move`
 has no text to take the caret through, and every one of these keys did
 nothing in a preview (#6). `mdglance_scroll` moves the viewport instead,
 under the `mdglance.preview_focused` context, which only a keymap can see -- so
-this presses the real keys with `xdotool` and reads the viewport off the Sublime
-API after each.
+this presses the real keys (xdotool on Linux, System Events on macOS) and reads
+the viewport off the Sublime API after each.
 
 It also checks the keys stay Sublime's in the source, reach the contents
 panel, and follow the zoom.
 """
 
-import subprocess
-import threading
-
-from mdglance_probe import phase
+from mdglance_probe import input_idle, phase, send
 
 STATE = {"results": []}
 
@@ -49,13 +46,6 @@ def _metrics(view, zoom):
     }
 
 
-def _press(keys):
-    def run():
-        subprocess.call(["xdotool", "key", "--clearmodifiers"] + keys.split())
-
-    threading.Thread(target=run, daemon=True).start()
-
-
 def _top(view):
     return view.viewport_position()[1]
 
@@ -80,22 +70,22 @@ def rendered(ctx, snap):
 
 
 def settled(ctx, snap):
-    return True
+    return input_idle()
 
 
 # Each step presses keys in the focused preview and says where the top of the
 # viewport must then be, from the top before the press and the metrics.
 STEPS = [
-    ("Down Down Down", lambda top, m: top + 3 * m["line"]),
-    ("Up", lambda top, m: top - m["line"]),
-    ("Next", lambda top, m: top + m["page"]),
-    ("Prior", lambda top, m: top - m["page"]),
-    ("End", lambda top, m: m["bottom"]),
-    ("Down", lambda top, m: m["bottom"]),
-    ("Home", lambda top, m: 0.0),
-    ("Up", lambda top, m: 0.0),
-    ("ctrl+End", lambda top, m: m["bottom"]),
-    ("ctrl+Home", lambda top, m: 0.0),
+    ("down down down", lambda top, m: top + 3 * m["line"]),
+    ("up", lambda top, m: top - m["line"]),
+    ("pagedown", lambda top, m: top + m["page"]),
+    ("pageup", lambda top, m: top - m["page"]),
+    ("end", lambda top, m: m["bottom"]),
+    ("down", lambda top, m: m["bottom"]),
+    ("home", lambda top, m: 0.0),
+    ("up", lambda top, m: 0.0),
+    ("primary+end", lambda top, m: m["bottom"]),
+    ("primary+home", lambda top, m: 0.0),
 ]
 
 
@@ -123,7 +113,7 @@ def _step(keys, expect, where, zoom_of):
             view,
             expect(top, _metrics(view, zoom_of(ctx))),
         )
-        _press(keys)
+        send(*keys.split())
 
     return action
 
@@ -140,7 +130,7 @@ def refocus_from_source(ctx):
     """A keyboard-only reader gets back to the preview with Ctrl+K, V."""
     _record(ctx)
     ctx.window.focus_view(ctx.view)
-    _press("ctrl+k v")
+    send("primary+k", "v")
 
 
 def refocused(ctx):
@@ -155,7 +145,7 @@ def in_source(ctx):
     source.sel().clear()
     source.sel().add(0)
     STATE["source_before"] = _top(_preview(ctx))
-    _press("Down")
+    send("down")
 
 
 def open_panel(ctx):
@@ -188,7 +178,7 @@ def check(ctx, snap):
     checks = {}
     for label, expected, actual in STATE["results"]:
         checks["{} lands at {:.1f}".format(label, expected)] = _close(actual, expected)
-    checks["Ctrl+K, V in the source focuses the preview"] = STATE.get("refocused")
+    checks["primary+k, v in the source focuses the preview"] = STATE.get("refocused")
     checks["Down in the source moves the caret, not the preview"] = (
         STATE.get("caret_row") == 1
         and STATE.get("source_before") == STATE.get("source_after")
@@ -213,13 +203,13 @@ PHASES += [
     phase("source", action=in_source, done=settled, screenshot=False, timeout=8),
     phase("panel-open", action=open_panel, done=settled, screenshot=False, timeout=8),
     phase(
-        "panel-end", action=_step("End", lambda top, m: m["bottom"], _panel, _panel_zoom),
+        "panel-end", action=_step("end", lambda top, m: m["bottom"], _panel, _panel_zoom),
         done=settled, screenshot=False, timeout=8,
     ),
     phase("zoom", action=zoom_preview, done=settled, screenshot=False, timeout=8),
     phase(
         "zoomed-down",
-        action=_step("Down", lambda top, m: top + m["line"], _preview, _preview_zoom),
+        action=_step("down", lambda top, m: top + m["line"], _preview, _preview_zoom),
         done=settled, screenshot=False, timeout=8,
     ),
     phase("report", action=report, done=settled, check=check, timeout=8),

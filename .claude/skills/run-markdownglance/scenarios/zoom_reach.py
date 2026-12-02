@@ -6,13 +6,11 @@ paths have to work from there, and none of them is readable from `adjust_zoom`
 alone: `Ctrl+=` depends on a keymap context and an `is_enabled`, and the wheel
 depends on `mdglance.preview_focused` being asked about the view under the
 pointer rather than the focused one. So this presses the real key and turns the
-real wheel, and reads the stage's zoom.
+real wheel (xdotool on Linux, System Events and CoreGraphics on macOS), and
+reads the stage's zoom.
 """
 
-import subprocess
-import threading
-
-from mdglance_probe import phase
+from mdglance_probe import input_idle, phase, send, wheel
 
 STATE = {}
 
@@ -37,47 +35,11 @@ def _surface_view(ctx):
     )
 
 
-def _window_geometry():
-    out = subprocess.check_output(
-        ["xdotool", "search", "--all", "--onlyvisible", "--class", "sublime_text"],
-        text=True,
-    ).split()
-    for window_id in out:
-        info = subprocess.check_output(
-            ["xdotool", "getwindowgeometry", "--shell", window_id], text=True
-        )
-        values = dict(
-            line.split("=", 1) for line in info.strip().splitlines() if "=" in line
-        )
-        if int(values["WIDTH"]) > 400:
-            return (
-                int(values["X"]), int(values["Y"]),
-                int(values["WIDTH"]), int(values["HEIGHT"]),
-            )
-    raise RuntimeError("no window")
-
-
 def _ctrl_scroll_over_preview(ctx):
     """Ctrl-wheel with the pointer on the preview, the focus left elsewhere."""
-    x, y, width, height = _window_geometry()
     layout = ctx.window.layout()
     c0, _, c1, _ = layout["cells"][1]
-    left = x + width * layout["cols"][c0]
-    right = x + width * layout["cols"][c1]
-    point = (int(left + (right - left) * 0.5), int(y + height * 0.3))
-
-    def run():
-        subprocess.call(["xdotool", "mousemove", "--sync", str(point[0]), str(point[1])])
-        subprocess.call(["xdotool", "keydown", "ctrl", "click", "4", "keyup", "ctrl"])
-
-    threading.Thread(target=run, daemon=True).start()
-
-
-def _press(keys):
-    def run():
-        subprocess.call(["xdotool", "key", "--clearmodifiers", keys])
-
-    threading.Thread(target=run, daemon=True).start()
+    wheel((layout["cols"][c0] + layout["cols"][c1]) / 2, 0.3)
 
 
 def start(ctx):
@@ -97,7 +59,7 @@ def zoom_from_source(ctx):
     ctx.window.focus_view(ctx.view)
     STATE["source"] = ctx.view
     STATE["before_source"] = _zoom(ctx)
-    _press("ctrl+equal")
+    send("primary+equals")
 
 
 def zoom_from_preview(ctx):
@@ -105,11 +67,11 @@ def zoom_from_preview(ctx):
     view = _surface_view(ctx)
     ctx.window.focus_view(view)
     STATE["before_preview"] = _zoom(ctx)
-    _press("ctrl+equal")
+    send("primary+equals")
 
 
 def settled(ctx, snap):
-    return True
+    return input_idle()
 
 
 def scroll_over_preview(ctx):

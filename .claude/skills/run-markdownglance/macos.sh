@@ -8,9 +8,11 @@
 # profile, and this script replaces that directory. So it runs only where
 # CI=true, on a runner that is thrown away afterwards; on a Mac of your own,
 # use the app by hand. It does what setup.sh and drive.sh do on Linux, with the
-# same probe, scenarios and summary. A screenshot is of the whole screen, and
-# the scenarios that send keys with xdotool are not for it: the runner lets
-# System Events press keys, but no scenario speaks to it yet.
+# same probe, scenarios and summary. A screenshot is of the whole screen.
+# Real keys go through System Events and the wheel through CoreGraphics, from
+# the probe inside Sublime Text, which the runner allows only because the app
+# is started straight from this shell: macOS asks the process responsible for
+# a launch, and `open` would make Sublime Text its own, with no permissions.
 #
 # The build is 4215 unless MDGLANCE_ST_BUILD says otherwise. Evidence lands in
 # $RUNNER_TEMP/mdglance-st/evidence/<scenario>/. The exit code is 0 only when
@@ -81,10 +83,12 @@ wait_for() { # wait_for <file> <seconds> <pid>
 shoot() { # shoot <png>: the whole screen; give up rather than hang on a prompt
   # What wmctrl does on Linux: in front, and as large as the screen allows
   # above the Dock. The runner's screen is 1024x768.
-  osascript -e 'tell application "System Events" to tell process "Sublime Text"
-    set frontmost to true
-    set position of window 1 to {0, 30}
-    set size of window 1 to {1024, 660}
+  osascript -e 'tell application "System Events"
+    tell (first process whose bundle identifier starts with "com.sublimetext")
+      set frontmost to true
+      set position of window 1 to {0, 30}
+      set size of window 1 to {1024, 660}
+    end tell
   end tell' >/dev/null 2>&1 || echo "could not place the window"
   sleep 1.5
   screencapture -x "$1" >/dev/null 2>&1 &
@@ -98,7 +102,7 @@ shoot() { # shoot <png>: the whole screen; give up rather than hang on a prompt
 }
 
 run_one() { # run_one <scenario>
-  local file="$SKILL_DIR/scenarios/$1.py" ev="$WORK/evidence/$1" opener phase screenshot timeout
+  local file="$SKILL_DIR/scenarios/$1.py" ev="$WORK/evidence/$1" pid phase screenshot timeout
   [ -e "$file" ] || { echo "no scenario $file"; return 1; }
   rm -rf "$ev"; mkdir -p "$ev"
   python3 - "$CONTROL" "$file" "$ev" "$SKILL_DIR/fixtures" <<'EOF'
@@ -107,12 +111,11 @@ path, scenario, evidence, fixtures = sys.argv[1:]
 json.dump({"scenario": scenario, "evidence": evidence, "fixtures": fixtures,
            "keep_open": False}, open(path, "w"), indent=2)
 EOF
-  # -W keeps `open` alive until the app quits, so it stands in for its pid.
-  open -n -W -a "$APP" --stdout "$ev/console.log" --stderr "$ev/console.err" >/dev/null 2>&1 &
-  opener=$!
-  if wait_for "$ev/phases.json" 60 "$opener"; then
+  "$APP/Contents/MacOS/sublime_text" >"$ev/console.log" 2>&1 &
+  pid=$!
+  if wait_for "$ev/phases.json" 60 "$pid"; then
     while IFS=$'\t' read -r phase screenshot timeout; do
-      if wait_for "$ev/$phase.done" "$((timeout + 30))" "$opener"; then
+      if wait_for "$ev/$phase.done" "$((timeout + 30))" "$pid"; then
         [ "$screenshot" = "True" ] && shoot "$ev/$phase.png"
       fi
       touch "$ev/go-$phase"
@@ -121,12 +124,12 @@ for p in json.load(open(sys.argv[1])): print(p["name"], p["screenshot"], p["time
   else
     shoot "$ev/no-probe.png"
   fi
-  wait_for "$ev/exit.done" 30 "$opener" || true
-  for _ in $(seq 1 15); do kill -0 "$opener" 2>/dev/null || break; sleep 1; done
-  if kill -0 "$opener" 2>/dev/null; then
+  wait_for "$ev/exit.done" 30 "$pid" || true
+  for _ in $(seq 1 15); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  if kill -0 "$pid" 2>/dev/null; then
     echo "still running, terminating"
-    pkill -f "$APP/Contents/MacOS/sublime_text"
-    wait "$opener" 2>/dev/null
+    kill "$pid"
+    wait "$pid" 2>/dev/null
   fi
   rm -f "$CONTROL"
   python3 "$SKILL_DIR/summarise.py" "$ev"

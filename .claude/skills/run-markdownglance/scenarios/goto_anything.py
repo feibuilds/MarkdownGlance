@@ -13,33 +13,16 @@ its path (ADR 0018).
 """
 
 import os
-import subprocess
-import threading
 
-from mdglance_probe import phase
+from mdglance_probe import phase, send, typed
 
 RECORD_KEY = "mdglance.window"
 ALPHA = "toc-alpha.md"
 GAMMA = "toc-gamma.md"
 
 
-def _keys(*steps):
-    """Send xdotool steps off the UI thread, so Sublime can draw meanwhile."""
-
-    def run():
-        for step in steps:
-            subprocess.call(["xdotool"] + list(step))
-
-    threading.Thread(target=run, daemon=True).start()
-
-
 def _goto(*then):
-    _keys(
-        ["key", "--clearmodifiers", "ctrl+p"],
-        ["sleep", "1"],
-        ["type", "--delay", "120", GAMMA[:-3]],
-        *then
-    )
+    send("primary+p", 1, typed(GAMMA[:-3]), *then)
 
 
 def _view(ctx, name):
@@ -124,7 +107,7 @@ def check_browse(ctx, snap):
 
 
 def escape(ctx):
-    _keys(["key", "Escape"])
+    send("escape")
 
 
 def alpha_back(ctx, snap):
@@ -138,7 +121,7 @@ def check_escape(ctx, snap):
 
 
 def open_for_good(ctx):
-    _goto(["sleep", "2"], ["key", "Return"])
+    _goto(2, "enter")
 
 
 def gamma_kept(ctx, snap):

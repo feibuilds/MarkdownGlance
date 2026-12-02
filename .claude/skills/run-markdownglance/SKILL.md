@@ -118,9 +118,15 @@ preview, which means `window.open_file` rather than `ctx.open_fixture` and a
 `scenarios/preview_switch.py` reads a view's viewport straight off the Sublime
 API, and puts each `check` in the phase that observes the state rather than the
 one that changes it; `scenarios/zoom_reach.py` presses real keys and turns
-the real wheel with `xdotool`, which is the only way to test a keymap context
-or a mousemap -- both are invisible to `window.run_command`. A path to a `.py` outside the skill also works as the
-scenario argument.
+the real wheel, which is the only way to test a keymap context or a mousemap --
+both are invisible to `window.run_command`. Real input goes through the probe:
+`send("primary+p", 1, typed("toc-gamma"), "enter")` presses keys spelt as in a
+keymap, `primary` being Ctrl on Linux and Command on macOS, a number waits;
+`wheel(fx, fy)` turns the wheel at fractions of the window with the primary
+modifier held; `input_idle()` is a `done` predicate that holds once both have
+been delivered. They use `xdotool` on Linux and System Events and CoreGraphics
+on macOS, so a scenario that uses them runs on both. A path to a `.py` outside
+the skill also works as the scenario argument.
 
 ## macOS (CI only)
 
@@ -132,9 +138,11 @@ GitHub macOS runner, builds 4200 and 4215, through
 screen, and the job summary has the tables. Sublime Text has no portable mode
 on macOS, so the script replaces `~/Library/Application Support/Sublime Text`
 and refuses to run unless `CI=true`. The runner's screen is 1024x768, so the
-preview pane is narrow: a check must not assume a wide window. The scenarios
-that press keys with `xdotool` are left out; the runner does let `osascript`
-send keystrokes through System Events, which is how they could be ported.
+preview pane is narrow: a check must not assume a wide window. The script
+starts Sublime Text straight from its shell, not with `open`: macOS grants
+Accessibility to the process responsible for a launch, which is then the
+runner's shell, and with `open` the app is its own and System Events refuses
+the probe's keys.
 
 ## Direct invocation
 
