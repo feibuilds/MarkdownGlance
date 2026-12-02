@@ -8,9 +8,9 @@
 # profile, and this script replaces that directory. So it runs only where
 # CI=true, on a runner that is thrown away afterwards; on a Mac of your own,
 # use the app by hand. It does what setup.sh and drive.sh do on Linux, with the
-# same probe, scenarios and summary, except that it cannot press keys or place
-# the window: a screenshot is of the whole screen, and the scenarios that send
-# keys with xdotool are not for it.
+# same probe, scenarios and summary. A screenshot is of the whole screen, and
+# the scenarios that send keys with xdotool are not for it: the runner lets
+# System Events press keys, but no scenario speaks to it yet.
 #
 # The build is 4215 unless MDGLANCE_ST_BUILD says otherwise. Evidence lands in
 # $RUNNER_TEMP/mdglance-st/evidence/<scenario>/. The exit code is 0 only when
@@ -79,6 +79,13 @@ wait_for() { # wait_for <file> <seconds> <pid>
 }
 
 shoot() { # shoot <png>: the whole screen; give up rather than hang on a prompt
+  # What wmctrl does on Linux: in front, and as large as the screen allows
+  # above the Dock. The runner's screen is 1024x768.
+  osascript -e 'tell application "System Events" to tell process "Sublime Text"
+    set frontmost to true
+    set position of window 1 to {0, 30}
+    set size of window 1 to {1024, 660}
+  end tell' >/dev/null 2>&1 || echo "could not place the window"
   sleep 1.5
   screencapture -x "$1" >/dev/null 2>&1 &
   local pid=$! i

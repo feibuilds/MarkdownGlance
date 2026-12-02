@@ -27,8 +27,10 @@ def check(ctx, snap):
         "six checked boxes": body.count("mg-task-checkbox-checked") == 6,
         "four unchecked boxes": body.count(UNCHECKED) == 4,
         "no input left": "<input" not in body,
+        # A narrow pane wraps the table, zoomed in to a few characters a
+        # column, so only the start of the cell is certain.
         "empty item, table cell and fence stay text": "<li>[ ]</li>" in body
-        and "[ ] cell" in body
+        and '<span class="md-table-cell">[ ]' in body
         and "- [ ] in a fence" in body,
         "no error card": snap["error_cards"] == 0,
     }
