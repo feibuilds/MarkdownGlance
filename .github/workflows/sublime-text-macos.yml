@@ -1,0 +1,48 @@
+name: Sublime Text on macOS
+
+# Runs the run-markdownglance scenarios in a real Sublime Text on a macOS
+# runner, on both plugin hosts: the one platform nobody on the project can
+# check by hand. Manual, because it takes minutes and matters before a release.
+on:
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: Scenarios to run, space-separated (none that press keys with xdotool)
+        default: preview tasklist highlight preview_scheme follow_focus panel_toggle preview_switch panel_navigation supsub render_failure stale_libraries
+
+jobs:
+  scenarios:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ["4200", "4215"]
+    steps:
+      - uses: actions/checkout@v7
+      # Only for pip: the libraries are pure-Python wheels asked for by version.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Run the scenarios
+        env:
+          MDGLANCE_ST_BUILD: ${{ matrix.build }}
+          SCENARIOS: ${{ inputs.scenarios }}
+        run: .claude/skills/run-markdownglance/macos.sh $SCENARIOS
+      # What a script on this runner may do, for scenarios that would need more.
+      - name: Runner permissions
+        if: always()
+        run: |
+          sw_vers; uname -m
+          system_profiler SPDisplaysDataType | grep -i resolution || true
+          if osascript -e 'tell application "System Events" to keystroke "a"'; then
+            echo "keystroke: allowed"
+          else
+            echo "keystroke: refused"
+          fi
+          sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+            "select service, client, auth_value from access" 2>&1 | grep -iE "screen|accessib|postevent|error" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidence-${{ matrix.build }}
+          path: ${{ runner.temp }}/mdglance-st/evidence
