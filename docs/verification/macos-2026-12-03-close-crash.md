@@ -5,7 +5,7 @@
 - **缺陷（0.8.0 起就有）：** 在 macOS 上，预览打开时关闭窗口里最后一个 Markdown 文件，Sublime Text 会崩溃（`group_data_source::pre_close`，`0x40` 空指针）。用 Cmd+W 关闭时，4215 上 HEAD 和 0.8.0 共 12/12 崩溃，4200 上 3 次崩 1 次；在 `hot_exit` 关闭时用 Cmd+Q 退出，也几乎每次都崩。见 [Measurements](#measurements)。
 - **原因：** Sublime 在移除 sheet 的过程中调用 `on_pre_close`，包在里面同步收回预览的分组。不装包的最小插件只要在 `on_pre_close` 里改布局就 3/3 崩溃；只关视图、或者推迟到 `set_timeout`，都是 0/3。见 [Cause](#cause)。
 - **修复：** 源文件的 `on_pre_close` 只记下 window 和 buffer id，关闭和收回分组推迟一个 tick 执行（`preview/adapter/events.py`）。`UseCases.source_closed` / `PanelController.source_closed` 改为接收 `(window, buffer_id)`。见 [Fix](#fix)。
-- **结果：** 修复版共 32 次 Cmd+Q / Cmd+W 试验全部正常退出；全部 scenario 结束时退出状态都是 0；新增的 `close_source` 在两个 build 上都通过；`hot_exit` 打开时重启后预览照常恢复。见 [Regression](#regression)。
+- **结果：** 修复版共 32 次 Cmd+Q / Cmd+W 试验全部正常退出；提交后的 `close_source` 另在 macOS CI 的两个 build 上通过；全部 scenario 结束时退出状态都是 0；新增的 `close_source` 在两个 build 上都通过；`hot_exit` 打开时重启后预览照常恢复。见 [Regression](#regression)。
 - **补跑：** 运行中途锁屏，导致 8 个依赖焦点或按键的 scenario 失败；解锁后全部重跑通过。其中 `keyboard_scroll` 还需要切到 US 键盘布局，因为拼音输入法会拦截按键，HEAD 在拼音模式下也以同样方式失败。见 [Reruns](#reruns)。
 - **更正：** [macos-2026-12-03.md](macos-2026-12-03.md) 里依据 macOS 崩溃报告得出的次数有漏记，本记录改用进程退出状态。
 
@@ -14,7 +14,7 @@
 | | |
 | --- | --- |
 | Before | `fae0c4d` (0.8.0) and `665d032` (HEAD) |
-| Fix | `ef9ac00`, committed on `0286c31`. Tested as the same change on `665d032`, uncommitted; the five commits between them touch no package file. Only `close_source` differs from what ran here: it now presses its key through the probe's `send`, new in `0286c31`, where the runs below used xdotool (see [Limits](#limits)) |
+| Fix | `ef9ac00`, committed on `0286c31`. Tested as the same change on `665d032`, uncommitted; the five commits between them touch no package file. Only `close_source` differs from what ran here: it now presses its key through the probe's `send`, new in `0286c31`, where the runs below used xdotool; the committed form passed in CI (see [Limits](#limits)) |
 | Host | macOS 27.0.1 (26A434), arm64; Sublime Text 4215 (Python 3.14.6) and 4200 (Python 3.8.12) |
 
 The harness is the one in [macos-2026-12-03](macos-2026-12-03/harness), with
@@ -161,11 +161,16 @@ it passes on the fix with exit status 0.
 
 - The committed `close_source` presses Ctrl+W, Cmd+W on macOS, with the
   probe's `send`, which `0286c31` added after these runs. That form was not
-  run here: on macOS `send` presses keys in the first process whose bundle
-  identifier starts with `com.sublimetext`, and on this machine that can be
-  the user's own Sublime Text, so a close key could land in their editor. The
-  macOS workflow, with one Sublime Text on the runner, and the Linux skill
-  can run it.
+  run on this machine: on macOS `send` presses keys in the first process
+  whose bundle identifier starts with `com.sublimetext`, which here can be
+  the user's own Sublime Text. It ran instead in the **Sublime Text on
+  macOS** workflow, [run 46997061473](https://github.com/feibuilds/MarkdownGlance/actions/runs/46997061473)
+  on `8048f0a`, one Sublime Text on the runner: every check passes on 4200
+  and on 4215, the canary is seen and nothing else is raised
+  ([ci-46997061473](macos-2026-12-03-close-crash/ci-46997061473)). Its
+  `macos.sh` does not read Sublime Text's exit status, so the probe's final
+  `exit` is not covered there; the close itself is, since `close-alpha` is
+  checked after it.
 - macOS only. Linux and Windows take the same code path, but whether they
   crashed was not measured; the Linux driver does not read Sublime Text's exit
   status.

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "alpha",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "beta",
+    "screenshot": false,
+    "timeout": 90
+  },
+  {
+    "name": "panel",
+    "screenshot": true,
+    "timeout": 90
+  },
+  {
+    "name": "close-beta",
+    "screenshot": true,
+    "timeout": 15
+  },
+  {
+    "name": "close-alpha",
+    "screenshot": true,
+    "timeout": 15
+  }
+]

@@ -1,0 +1,17 @@
+shot panel.png
+shot close-beta.png
+shot close-alpha.png
+alpha            done      generation=1 (no screenshot)
+beta             done      generation=1 (no screenshot)
+panel            done      generation=1 panel.png
+    [ok] three groups
+close-beta       done      generation=None close-beta.png
+    [ok] alpha on the stage
+    [ok] nothing raised
+    [ok] preview and panel keep their groups
+close-alpha      done      generation=None close-alpha.png
+    [ok] no surface left
+    [ok] nothing raised
+    [ok] one group again
+    [ok] the stderr copy saw the canary
+RESULT: PASS - /Users/runner/work/_temp/mdglance-st/evidence/close_source

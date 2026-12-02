@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "alpha on the stage": true,
+    "nothing raised": true,
+    "preview and panel keep their groups": true
+  },
+  "generation": null,
+  "input_errors": [],
+  "loading": 0,
+  "log": [
+    "2.1s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.9s preview opened",
+    "3.7s phase alpha done",
+    "4.8s preview opened",
+    "5.4s phase beta done",
+    "7.2s phase panel done"
+  ],
+  "pending": [],
+  "session": false,
+  "timed_out": false
+}

@@ -1,0 +1,34 @@
+{
+  "assets": [],
+  "block_placeholders": 0,
+  "body_html": "<h1 id=\"beta-document\">Beta document</h1>\n<p>The second of the pair. Its headings are named differently from Alpha&#x27;s so a\nscreenshot alone says which table of contents is on screen.</p>\n<h2 id=\"beta-one\">Beta one</h2>\n<p>Text.</p>\n<h2 id=\"beta-two\">Beta two</h2>\n<p>Text.</p>\n<h2 id=\"beta-three\">Beta three</h2>\n<p>Text.</p>",
+  "checks": {},
+  "code_math": 0,
+  "error_cards": 0,
+  "generation": 1,
+  "headings": 4,
+  "images": 0,
+  "inline_placeholders": 0,
+  "input_errors": [],
+  "loading": 0,
+  "log": [
+    "2.0s MarkdownGlance.sublime-settings: enable_toc = False",
+    "2.8s preview opened",
+    "3.4s phase alpha done",
+    "4.5s preview opened"
+  ],
+  "pending": [],
+  "privacy_captions": 0,
+  "session": true,
+  "settings": {
+    "enable_math": false,
+    "enable_mermaid": false
+  },
+  "theme": {
+    "background": "#303841",
+    "foreground": "#d8dee9",
+    "is_dark": true
+  },
+  "timed_out": false,
+  "unavailable": 0
+}
