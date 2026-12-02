@@ -88,8 +88,28 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
 
             _ui(closed)
         else:
-            container.panel.source_closed(self.view)
-            container.usecases.source_closed(self.view)
+            # Never change the layout from in here. Sublime calls this from
+            # inside its own removal of the sheet -- the close key on a tab,
+            # or every sheet of a window in turn on a quit with `hot_exit`
+            # off -- and taking the preview's group out of the layout at that
+            # point crashed Sublime Text on macOS, builds 4200 and 4215, on
+            # nearly every close of the last Markdown file
+            # (docs/verification/macos-2026-12-03-close-crash.md). A tick
+            # later the view is gone and the same work is safe; after a quit,
+            # `on_pre_close_window` has by then ended every session without
+            # touching the layout.
+            window = self.view.window()
+            if window is None:
+                return
+            buffer_id = self.view.buffer_id()
+
+            def source_gone():
+                if not container.loaded:
+                    return
+                container.panel.source_closed(window, buffer_id)
+                container.usecases.source_closed(window, buffer_id)
+
+            _ui(source_gone)
 
     def on_activated(self):
         _ui(self._settled)

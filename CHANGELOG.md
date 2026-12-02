@@ -25,6 +25,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Closing a Markdown file with its preview open no longer crashes Sublime
+  Text on macOS.** Closing the last Markdown file in a window, or quitting with
+  `hot_exit` off, took the preview's pane out of the layout while Sublime Text
+  was still removing the file's tab, which crashed it almost every time on
+  build 4215 and now and then on 4200. 0.8.0 did the same. The preview now
+  closes a moment after the file.
 - **Browsing files in Goto Anything no longer breaks the preview.** With a
   preview open, the file Goto Anything showed as you typed turned the preview
   into *RuntimeError: source view is gone*, and the card stayed after you

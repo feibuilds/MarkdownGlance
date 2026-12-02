@@ -424,11 +424,10 @@ class UseCases:
                 )
             self.scheduler.request_render(session.id, "save")
 
-    def source_closed(self, view) -> None:
-        window = view.window()
-        session = (
-            self.manager.for_source(window.id(), view.buffer_id()) if window else None
-        )
+    def source_closed(self, window, buffer_id: int) -> None:
+        """The source showing `buffer_id` has left `window`. Called after the
+        view is gone, so nothing here may ask the view for anything."""
+        session = self.manager.for_source(window.id(), buffer_id)
         if session is not None:
             self.manager.close(session, CloseCause.SOURCE_CLOSED)
 

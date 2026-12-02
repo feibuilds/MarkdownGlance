@@ -270,15 +270,14 @@ class PanelController:
         self.close(stage.window_id)
         return True
 
-    def source_closed(self, view) -> None:
-        window = view.window()
-        if window is None:
-            return
-        record = self._documents.pop((window.id(), view.buffer_id()), None)
+    def source_closed(self, window, buffer_id: int) -> None:
+        """The source showing `buffer_id` has left `window`. Called after the
+        view is gone, so nothing here may ask the view for anything."""
+        record = self._documents.pop((window.id(), buffer_id), None)
         if record is not None:
             self.clock.cancel(record.debounce_handle)
         stage = self._stages.get(window.id())
-        if stage is None or stage.showing != view.buffer_id():
+        if stage is None or stage.showing != buffer_id:
             return
         remaining = next(
             (

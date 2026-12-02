@@ -437,10 +437,16 @@ class PanelControllerTest(unittest.TestCase):
 
     # -- lifecycle -------------------------------------------------------
 
+    def gone(self, view):
+        """Take `view` out of the window, as Sublime has by the time the
+        adapter reports the close, and return what the adapter kept of it."""
+        self.window._views.remove(view)
+        return view.buffer_id()
+
     def test_closing_the_only_source_closes_its_panel(self):
         self.controller.toggle(self.window)
         surface = self.surface()
-        self.controller.source_closed(self.source)
+        self.controller.source_closed(self.window, self.gone(self.source))
         self.assertEqual(self.backend.closed, [surface.id])
         self.assertIsNone(self.stage())
 
@@ -450,7 +456,7 @@ class PanelControllerTest(unittest.TestCase):
         self.controller.focus_changed(self.focus(other))
         self.assertEqual(self.stage().showing, other.buffer_id())
 
-        self.controller.source_closed(other)
+        self.controller.source_closed(self.window, self.gone(other))
 
         self.assertEqual(self.backend.closed, [])
         self.assertEqual(self.stage().showing, self.source.buffer_id())

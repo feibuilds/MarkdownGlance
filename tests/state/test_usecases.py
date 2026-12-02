@@ -64,6 +64,8 @@ class View:
         self._filename = filename
         self.markdown = markdown
         self.transient = False
+        # Closed: out of the window, as it is by the time the adapter reports it.
+        self.gone = False
         self._sheet = Sheet(identifier + 100, self)
         self._window = None
 
@@ -115,7 +117,7 @@ class Window:
     def views(self, include_transient=False):
         # Sublime leaves a transient view (the file Goto Anything is showing)
         # out unless asked for it.
-        if self.source.transient and not include_transient:
+        if self.source.gone or (self.source.transient and not include_transient):
             return []
         return [self.source]
 
@@ -569,7 +571,8 @@ class RenderedSessionTest(Fixture):
 
     def test_closing_the_session_tells_the_panel_its_document_is_gone(self):
         session = self.open()
-        self.usecases.source_closed(self.source)
+        self.source.gone = True
+        self.usecases.source_closed(self.window, 10)
         self.assertEqual(self.panel.closed, [(1, 10)])
         self.assertIsNone(self.manager.get(session.id))
 
@@ -703,7 +706,7 @@ class StageTest(RenderedSessionTest):
         self.usecases.open_side_by_side(self.window, second_source)
         second = self.manager.for_source(1, 20)
 
-        self.usecases.source_closed(second_source)
+        self.usecases.source_closed(self.window, second_source.buffer_id())
 
         self.assertIsNone(self.manager.get(second.id))
         self.assertTrue(self.stage().is_showing(first.id))
@@ -712,8 +715,9 @@ class StageTest(RenderedSessionTest):
     def test_closing_the_last_document_closes_the_preview(self):
         self.open()
         surface = self.surface()
+        self.source.gone = True
 
-        self.usecases.source_closed(self.source)
+        self.usecases.source_closed(self.window, 10)
 
         self.assertIsNone(self.stage())
         self.assertIn(surface.id, self.backend.closed)
