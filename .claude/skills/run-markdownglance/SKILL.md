@@ -122,6 +122,20 @@ the real wheel with `xdotool`, which is the only way to test a keymap context
 or a mousemap -- both are invisible to `window.run_command`. A path to a `.py` outside the skill also works as the
 scenario argument.
 
+## macOS (CI only)
+
+The workflow **Sublime Text on macOS** (`.github/workflows/sublime-text-macos.yml`,
+manual: `gh workflow run sublime-text-macos.yml`) runs the scenarios on a
+GitHub macOS runner, builds 4200 and 4215, through
+`.claude/skills/run-markdownglance/macos.sh`. Each job's artifact
+`evidence-<build>` holds the same JSON per phase plus a capture of the whole
+screen, and the job summary has the tables. Sublime Text has no portable mode
+on macOS, so the script replaces `~/Library/Application Support/Sublime Text`
+and refuses to run unless `CI=true`. The runner's screen is 1024x768, so the
+preview pane is narrow: a check must not assume a wide window. The scenarios
+that press keys with `xdotool` are left out; the runner does let `osascript`
+send keystrokes through System Events, which is how they could be ported.
+
 ## Direct invocation
 
 Most changes touch the renderer, which needs no Sublime Text at all. With the
