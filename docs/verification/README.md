@@ -40,9 +40,23 @@ checks.
 - Keep a report beside its evidence directory, using the same dated or release
   name. Record the tested revision, local changes, environment, coverage,
   failures and unverified behaviour.
-- Preserve captured JSON, HTML, screenshots, fixtures and run-specific scripts.
-  Verify the supplied hash manifest before archiving. Do not overwrite an old
-  run with results from a newer checkout.
+- Commit what a reader needs to check the report, not everything a run wrote:
+  the report, a summary of every run (`summary.json`, or each scenario's
+  `summarise.py` table), the screenshots the report cites, and the
+  run-specific scripts and fixtures. Commit a phase's raw JSON only when the
+  phase failed or the report links to it. A skill run writes the whole body
+  HTML into every phase, so most of a run is one document many times over:
+  `8048f0a` committed 489 JSON files, 1.7 MB, holding 26 distinct bodies,
+  and neither report linked to any of them.
+- Keep the rest of a run out of Git. Archive it as one `tar.xz` outside the
+  repository and record its SHA-256 and location in the report; for a CI run,
+  record the run id, and put its summary table in the report, because the
+  artifacts expire after 90 days. Verify a run's hash manifest, if it has one,
+  before archiving it. Do not overwrite an old run with results from a newer
+  checkout.
+- Before committing evidence, replace home and temporary directories with `~`
+  and `$TMPDIR`. The repository is public, and a path such as `/Users/<name>`
+  names the user of the machine that ran it.
 - Correct report wording when needed, making clear that the underlying run is
   unchanged. Add a new report and directory for fix verification.
 - Run historical checkers on a copy: some overwrite their result JSON.
@@ -50,6 +64,6 @@ checks.
   success criteria. Extract reusable tooling into `tests/` when needed, with
   regression tests asserting the intended behaviour.
 - Keep editor workspace files out of Git. `/docs` is excluded from release
-  archives by `.gitattributes`; evidence still contributes to Git history size.
-  Keep the current bundles together. Reconsider external storage if repeated
-  captures make repository growth material, preserving durable links and hashes.
+  archives by `.gitattributes`, but evidence still adds to every clone: Git
+  keeps a file after it is deleted, so a bundle committed by mistake costs
+  its size for good. Records committed before this rule keep their bundles.
