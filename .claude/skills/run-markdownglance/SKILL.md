@@ -65,6 +65,7 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh preview       # smallest scenario, 1 phase
 .claude/skills/run-markdownglance/drive.sh follow_focus  # two documents, front tabs follow focus
 .claude/skills/run-markdownglance/drive.sh goto_anything # Ctrl+P with real keys: browse, Escape, Enter
+.claude/skills/run-markdownglance/drive.sh auto_open    # auto_open_preview: both modes, Goto Anything, closed by hand
 .claude/skills/run-markdownglance/drive.sh panel_toggle  # Ctrl+Shift+B with no preview open
 .claude/skills/run-markdownglance/drive.sh preview_switch # scroll, switch document, switch back
 .claude/skills/run-markdownglance/drive.sh panel_navigation # a panel click moves both panes

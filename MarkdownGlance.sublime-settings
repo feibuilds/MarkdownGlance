@@ -81,6 +81,14 @@
     // cannot find is reported in the console and ignored.
     "color_scheme": "",
 
+    // Open the preview by itself when a Markdown file comes to the front:
+    // "side_by_side" beside it, with the focus left in your file, or
+    // "full_screen" in its place, in front of it and focused, the way an
+    // editor that opens Markdown as a preview does. Each file opens it once:
+    // close the preview and it stays closed until you go to another file.
+    // Files you browse in Goto Anything open it only once you press Enter.
+    "auto_open_preview": "off",
+
     // Diagnostics still redact document text and Mermaid URLs when enabled.
     "debug_logging": false
 }

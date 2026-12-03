@@ -6,6 +6,22 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **The preview can open by itself.** Set `"auto_open_preview"` to
+  `"side_by_side"` and a Markdown file you open, or switch to for the first
+  time, gets a preview beside it, with the focus left in the file; set it to
+  `"full_screen"` and the preview opens in the file's place, in front. Each
+  file opens it once, so a preview you close stays closed until you go to
+  another file. A file you are only browsing in Goto Anything waits for Enter,
+  and a preview restored at startup comes back as before. Off by default.
+  Requested by [@flowen](https://github.com/flowen) in
+  [#16](https://github.com/feibuilds/MarkdownGlance/issues/16).
+  [@Akimizussq](https://github.com/Akimizussq) proposed the setting and what
+  it had to handle, and [@tikhomirov](https://github.com/tikhomirov) made the
+  first attempt in [#18](https://github.com/feibuilds/MarkdownGlance/pull/18).
+  See [ADR 0026](docs/adr/0026-the-preview-can-open-by-itself.md).
+
 ## [0.9.0] - 2026-12-03
 
 ### Added

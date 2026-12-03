@@ -65,6 +65,19 @@ class DomainTest(unittest.TestCase):
         self.assertFalse(parse_settings({"enable_toc": "on"}, warnings.append).enable_toc)
         self.assertEqual(len(warnings), 1)
 
+    def test_auto_open_is_off_and_otherwise_names_a_mode(self):
+        self.assertEqual(RenderSettings().auto_open_preview, "off")
+        for mode in ("side_by_side", "full_screen"):
+            self.assertEqual(
+                parse_settings({"auto_open_preview": mode}).auto_open_preview, mode
+            )
+        warnings = []
+        self.assertEqual(
+            parse_settings({"auto_open_preview": True}, warnings.append).auto_open_preview,
+            "off",
+        )
+        self.assertEqual(len(warnings), 1)
+
     def test_auto_width_is_on_and_switched_off_by_a_boolean(self):
         self.assertTrue(RenderSettings().auto_width)
         self.assertFalse(parse_settings({"auto_width": False}).auto_width)

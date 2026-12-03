@@ -74,6 +74,11 @@ Git checkout instead, see [CONTRIBUTING.md](CONTRIBUTING.md#trying-a-change-in-s
 Open a Markdown file, then run **MarkdownGlance: Open Preview to the Side**
 from the Command Palette. The preview updates as you type.
 
+To have it open by itself whenever a Markdown file comes to the front, set
+`auto_open_preview` to `"side_by_side"`, or to `"full_screen"` to see each
+file you open as a preview first. Each file opens it once, so a preview you
+close stays closed until you go to another file.
+
 If a dialog reports missing libraries, run **Package Control: Satisfy
 Libraries** again and restart Sublime Text.
 
@@ -172,6 +177,7 @@ Common options:
 
 | Setting | What it does | Default |
 | --- | --- | --- |
+| `auto_open_preview` | Open the preview by itself for a Markdown file: `"side_by_side"` or `"full_screen"` | `"off"` |
 | `enable_toc` | Open the contents panel by itself for longer previews | `false` |
 | `enable_mermaid` | Render Mermaid diagrams using an online service | `false` |
 | `mermaid_renderer_path` | Draw diagrams locally with `merman-cli` or `mmdc` instead | `""` |

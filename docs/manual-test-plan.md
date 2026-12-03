@@ -176,6 +176,18 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    fence keep their brackets as text. Check the tick is legible in default
    dark and light and when zoomed in, on Windows and macOS as well as Linux.
    The `tasklist` scenario of the run-markdownglance skill runs this on Linux.
+21. Opening by itself: set `auto_open_preview` to `"side_by_side"` with no
+   preview open. Open a Markdown file from the sidebar: a preview opens beside
+   it and the cursor stays in the file. Close the preview's tab, click another
+   tab and back: no preview. Browse to another Markdown file with Goto
+   Anything: no preview while you type, and typing is never interrupted; press
+   Enter and one opens. Set `"full_screen"`, close the preview, open a file:
+   the preview replaces it in its group and has the focus; open a second one
+   and the same preview comes to the front showing it; toggle full screen from
+   the preview to return to the file. Restart with a side-by-side preview open
+   and `hot_exit` on: one preview comes back, not two. Check on Windows and
+   macOS as well as Linux. The `auto_open` scenario of the run-markdownglance
+   skill runs all but the restart on Linux and macOS.
 
 ## Automated prerequisites
 

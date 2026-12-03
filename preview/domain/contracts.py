@@ -100,6 +100,9 @@ class RenderSettings:
     # A colour scheme for the preview and the contents panel, "" for the
     # source's own. Known to exist: the adapter drops a name Sublime cannot find.
     color_scheme: str = ""
+    # Open the preview by itself for a Markdown file brought to the front:
+    # "off", "side_by_side" or "full_screen". See ADR 0026.
+    auto_open_preview: str = "off"
     debug_logging: bool = False
 
 

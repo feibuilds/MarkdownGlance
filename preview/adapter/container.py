@@ -162,6 +162,11 @@ class Container:
         self.loaded = True
         for window in sublime.windows():
             self.reconcile(window)
+            # The file in front when Sublime Text starts was activated before
+            # the plugin could hear it, so `auto_open_preview` asks here, once
+            # the restore above has had its turn. A file still loading is
+            # asked about again when its load completes.
+            self.usecases.auto_open(window.active_view())
         self._watch_viewports()
 
     def reconcile(self, window) -> None:

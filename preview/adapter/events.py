@@ -131,6 +131,9 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
         container.panel.refresh_source(self.view)
         container.usecases.follow_focus(self.view)
         container.panel.focus_changed(self.view)
+        # After the restore in `reconcile` and after the stage has followed
+        # the focus: what is left to decide is only whether to open a preview.
+        container.usecases.auto_open(self.view)
         session = container.manager.for_source(window.id(), self.view.buffer_id())
         if session is None:
             return

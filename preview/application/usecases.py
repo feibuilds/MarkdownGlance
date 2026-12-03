@@ -77,6 +77,9 @@ class UseCases:
         # What this window leaves behind for the process after it: the groups
         # (written by the layout owner) and the document on them. See ADR 0018.
         self.record = record
+        # The views `auto_open_preview` has already acted for, by view id: it
+        # acts once per view, so that a preview closed by hand stays closed.
+        self._auto_opened = set()
 
     def _is_markdown(self, view) -> bool:
         return bool(view and view.match_selector(0, "text.html.markdown"))
@@ -146,6 +149,10 @@ class UseCases:
         process left behind, on the restore path -- and is adopted rather than
         split off, so that it is released and collapsed like any other.
         """
+        # `new_file` focuses the view it makes, and splitting a group off
+        # focuses the new, empty group, so a surface the user did not ask for
+        # has to put the focus back where it found it -- read before either.
+        was_focused = None if focus else window.active_view()
         if group is not None:
             self.layout_owner.adopt(window, group, GroupRole.PREVIEW, stage.id)
         elif stage.mode == PreviewMode.SIDE_BY_SIDE:
@@ -154,9 +161,6 @@ class UseCases:
             )
         else:
             group = source_group
-        # `new_file` focuses the view it makes, so a surface the user did not
-        # ask for has to put the focus back where it found it.
-        was_focused = None if focus else window.active_view()
         stage.surface = self.backend.create(window, group, "Preview", stage.id)
         self.backend.set_role(stage.surface, "preview")
         if focus:
@@ -567,6 +571,62 @@ class UseCases:
         if session is None:
             session = self._create(window, view)
         self.manager.show(session)
+
+    def auto_open(self, view) -> None:
+        """Open the preview by itself for a Markdown file come to the front.
+
+        What `auto_open_preview` asks for (#16, ADR 0026). Once per view, the
+        first time it is the window's active view and a file of its own, so a
+        preview closed by hand stays closed until another file comes along.
+        A file Goto Anything is only showing is not one yet: it is transient
+        until Enter, and Escape takes it away again. Nor is anything while a
+        previous process's pane is still waiting for the restore of ADR 0018,
+        which goes first and is retried on the next activation.
+
+        "side_by_side" opens beside the file and leaves the focus in it, since
+        the user came to the file, not to the preview. "full_screen" opens in
+        the file's place, so the preview takes the focus. A window that
+        already has a preview keeps its mode -- it follows the focus already
+        -- except that "full_screen" brings a full-screen one to the front.
+        """
+        mode = self.settings_provider().auto_open_preview
+        if mode not in ("side_by_side", "full_screen"):
+            return
+        window = view.window() if view is not None else None
+        if window is None or not self._is_markdown(view):
+            return
+        sheet = view.sheet()
+        if view.id() in self._auto_opened or sheet is None or sheet.is_transient():
+            return
+        active = window.active_view()
+        if active is None or active.id() != view.id():
+            return
+        if self.layout_owner.free_groups(window):
+            return
+        self._auto_opened.add(view.id())
+        stage = self.manager.stage(window.id())
+        source_group, _ = window.get_view_index(view)
+        if stage is None:
+            full_screen = mode == "full_screen"
+            stage = self.manager.open_stage(
+                window.id(),
+                PreviewMode.FULL_SCREEN if full_screen else PreviewMode.SIDE_BY_SIDE,
+            )
+            session = self.manager.for_source(
+                window.id(), view.buffer_id()
+            ) or self._create(window, view)
+            self._open_surface(window, stage, source_group, focus=full_screen)
+            self.show(stage, session)
+            return
+        if (
+            mode == "full_screen"
+            and stage.mode == PreviewMode.FULL_SCREEN
+            and stage.surface is not None
+            and self.backend.is_alive(stage.surface)
+        ):
+            if self.backend.group_of(stage.surface) != source_group:
+                self.backend.move(stage.surface, source_group)
+            self.backend.focus(stage.surface)
 
     def theme_changed(self, view) -> None:
         window = view.window()

@@ -36,6 +36,10 @@ class Sheet:
     def view(self):
         return self._view
 
+    def is_transient(self):
+        # A source's sheet is transient while Goto Anything is only showing it.
+        return bool(getattr(self._view, "transient", False))
+
 
 class SurfaceView:
     """A plugin-owned preview/TOC view, as seen through its sheet."""
@@ -236,9 +240,13 @@ class Layout:
         # Which groups this owner is holding for whom, the way the real one
         # tracks holders: the callers no longer keep group numbers of their own.
         self.held = {}
+        # Panes a previous process left for the restore (ADR 0018), by role.
+        self.free = {}
 
     def acquire(self, window, anchor, role, session_id, width_px=0.0):
         self.acquired.append((anchor, role, session_id, width_px))
+        # Sublime focuses the group a split makes, which is empty.
+        window._active = Sheet(-1, None)
         self.held.setdefault(session_id, set()).add(anchor + 1)
         return anchor + 1
 
@@ -259,6 +267,9 @@ class Layout:
 
     def release(self, window, group, session_id, restore=True):
         self.releases.append((window.id(), group, restore))
+
+    def free_groups(self, window):
+        return dict(self.free)
 
 
 class Scheduler:
@@ -1001,3 +1012,106 @@ class FontFamilyTest(RenderedSessionTest):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutoOpenTest(Fixture):
+    """`auto_open_preview` (#16, ADR 0026)."""
+
+    def set_mode(self, mode):
+        self.usecases.settings_provider = lambda: RenderSettings(auto_open_preview=mode)
+
+    def another(self, identifier=11, markdown=True):
+        """A second file in the window, not yet in front."""
+        name = "other.md" if markdown else "notes.txt"
+        view = View(identifier, name=name, filename=os.path.join(BASE, name), markdown=markdown)
+        view._window = self.window
+        return view
+
+    def test_it_is_off_by_default(self):
+        self.usecases.auto_open(self.source)
+        self.assertIsNone(self.stage())
+
+    def test_side_by_side_opens_beside_the_file_and_leaves_the_focus_in_it(self):
+        self.set_mode("side_by_side")
+        self.usecases.auto_open(self.source)
+        self.assertEqual(self.stage().mode, PreviewMode.SIDE_BY_SIDE)
+        self.assertEqual([role for _, role, _, _ in self.layout.acquired], [GroupRole.PREVIEW])
+        self.assertIs(self.window.active_view(), self.source)
+        self.assertIsNotNone(self.manager.for_source(1, 10))
+
+    def test_full_screen_opens_in_the_files_place_and_takes_the_focus(self):
+        self.set_mode("full_screen")
+        self.usecases.auto_open(self.source)
+        self.assertEqual(self.stage().mode, PreviewMode.FULL_SCREEN)
+        self.assertEqual(self.layout.acquired, [])
+        self.assertEqual(self.backend.group_of(self.surface()), 0)
+        self.assertEqual(self.window.active_view().id(), self.surface().id)
+
+    def test_a_preview_closed_by_hand_stays_closed_for_that_file(self):
+        self.set_mode("side_by_side")
+        self.usecases.auto_open(self.source)
+        self.manager.close_preview(1)
+        self.window._active = self.source.sheet()
+        self.usecases.auto_open(self.source)
+        self.assertIsNone(self.stage())
+
+    def test_another_file_opens_it_again(self):
+        self.set_mode("side_by_side")
+        self.usecases.auto_open(self.source)
+        self.manager.close_preview(1)
+        other = self.another()
+        self.window._active = other.sheet()
+        self.usecases.auto_open(other)
+        self.assertIsNotNone(self.stage())
+
+    def test_a_file_goto_anything_is_showing_waits_for_enter(self):
+        self.set_mode("full_screen")
+        self.source.transient = True
+        self.usecases.auto_open(self.source)
+        self.assertIsNone(self.stage())
+        # Enter keeps the same view and makes it a file of its own.
+        self.source.transient = False
+        self.usecases.auto_open(self.source)
+        self.assertEqual(self.stage().mode, PreviewMode.FULL_SCREEN)
+
+    def test_only_the_markdown_file_in_front(self):
+        self.set_mode("side_by_side")
+        self.usecases.auto_open(self.another())
+        self.assertIsNone(self.stage())
+        plain = self.another(12, markdown=False)
+        self.window._active = plain.sheet()
+        self.usecases.auto_open(plain)
+        self.assertIsNone(self.stage())
+        self.usecases.auto_open(None)
+        self.assertIsNone(self.stage())
+
+    def test_a_pane_waiting_for_the_restore_goes_first(self):
+        self.set_mode("side_by_side")
+        self.layout.free = {GroupRole.PREVIEW: 1}
+        self.usecases.auto_open(self.source)
+        self.assertIsNone(self.stage())
+        # Restored or reclaimed by the next activation, which asks again.
+        self.layout.free = {}
+        self.usecases.auto_open(self.source)
+        self.assertIsNotNone(self.stage())
+
+    def test_a_window_with_a_preview_keeps_its_mode_and_its_focus(self):
+        self.set_mode("full_screen")
+        self.usecases.open_side_by_side(self.window)
+        self.window._active = self.source.sheet()
+        self.usecases.auto_open(self.source)
+        self.assertEqual(self.stage().mode, PreviewMode.SIDE_BY_SIDE)
+        self.assertIs(self.window.active_view(), self.source)
+
+    def test_full_screen_brings_its_preview_in_front_of_a_new_file(self):
+        self.set_mode("full_screen")
+        self.usecases.auto_open(self.source)
+        stage, surface = self.stage(), self.surface()
+        other = self.another()
+        self.window._active = other.sheet()
+        # The new file opened in another group than the preview is in.
+        self.backend.move(surface, 1)
+        self.usecases.auto_open(other)
+        self.assertIs(self.stage(), stage)
+        self.assertEqual(self.backend.group_of(surface), 0)
+        self.assertEqual(self.window.active_view().id(), surface.id)

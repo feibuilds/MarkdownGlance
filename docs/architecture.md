@@ -20,6 +20,13 @@ preview -- which Sublime does persist. On the way back in, `UseCases.restore`
 fills those panes again and `LayoutOwner.reclaim` takes away the ones it
 cannot. See [ADR 0018](adr/0018-groups-outlive-the-process-that-made-them.md).
 
+With `auto_open_preview` set, a preview also opens without a command:
+`UseCases.auto_open` runs last in every activation and load the view listener
+handles, after that restore and after the stage has followed the focus, and
+acts once per view, on the active Markdown view that is not transient. A view
+Goto Anything is only showing waits for Enter. See
+[ADR 0026](adr/0026-the-preview-can-open-by-itself.md).
+
 The table of contents and the outline are sized to their content rather than to
 a fixed share of the window. `renderer/measure.py` estimates the pixels the
 longest entry needs from per-character advances, and `LayoutOwner.acquire` and

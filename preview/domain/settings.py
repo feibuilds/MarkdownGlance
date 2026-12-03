@@ -3,6 +3,11 @@ from typing import Any, Callable, Mapping, Optional, Tuple
 from .contracts import RenderSettings
 
 
+# What `auto_open_preview` may say. "off" is the default; the other two name
+# the mode the preview opens in, the way the two open commands do.
+AUTO_OPEN_MODES = ("off", "side_by_side", "full_screen")
+
+
 def _number(
     values: Mapping[str, Any],
     key: str,
@@ -249,6 +254,13 @@ def parse_settings(
         font_family=_font_family(values, "font_family", defaults.font_family, report),
         color_scheme=_color_scheme(
             values, "color_scheme", defaults.color_scheme, report
+        ),
+        auto_open_preview=_choice(
+            values,
+            "auto_open_preview",
+            defaults.auto_open_preview,
+            AUTO_OPEN_MODES,
+            report,
         ),
         debug_logging=_boolean(values, "debug_logging", defaults.debug_logging, report),
     )
