@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-03
+
 ### Added
 
 - **The preview can open by itself.** Set `"auto_open_preview"` to
@@ -677,7 +679,8 @@ First public release.
 - `MarkdownGlance: Copy Diagnostics`, which redacts source text, paths, URLs
   and Mermaid payloads.
 
-[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.6.0...0.7.0
