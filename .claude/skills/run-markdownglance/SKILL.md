@@ -180,6 +180,11 @@ nothing.
   `python314` comes first, so a profile from `setup.sh` is unaffected, but a
   library that is only in an older directory is found and imported. That is
   the state `stale_libraries` builds for itself.
+- **Evidence JSON says `~` and `$TMPDIR`, not the real paths.** The probe
+  replaces the home and temporary directories in everything it writes, because
+  verification records are committed to a public repository. A check runs on
+  the real paths before that, so a scenario needs nothing. `console.log`, the
+  screenshots and `summarise.py`'s output are not redacted.
 - **The runner writes `<phase>.json` after a phase's `check` returns.** A
   scenario that keeps evidence of its own with `ctx.write` must not use a
   phase's name for the file, or the snapshot replaces it.

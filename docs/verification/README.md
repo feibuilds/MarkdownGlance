@@ -56,7 +56,9 @@ checks.
   checkout.
 - Before committing evidence, replace home and temporary directories with `~`
   and `$TMPDIR`. The repository is public, and a path such as `/Users/<name>`
-  names the user of the machine that ran it.
+  names the user of the machine that ran it. The run-markdownglance probe
+  does this for the JSON it writes; logs, console output and screenshots
+  still need a look.
 - Correct report wording when needed, making clear that the underlying run is
   unchanged. Add a new report and directory for fix verification.
 - Run historical checkers on a copy: some overwrite their result JSON.

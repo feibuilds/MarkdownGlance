@@ -34,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -45,6 +46,47 @@ import sublime
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 CONTROL = os.path.join(ROOT, "probe.json")
 TICK_MS = 500
+
+
+def _private_places():
+    """Home and temporary directories as patterns, the longest first.
+
+    A path under one names the machine's user, and evidence is committed to a
+    public repository (docs/verification/README.md), so every JSON the probe
+    writes says `~` and `$TMPDIR` instead. A pattern stops at a path boundary:
+    /home/ann is not the start of /home/anna.
+    """
+    places = {}
+    for path, label in (
+        (os.path.expanduser("~"), "~"),
+        (tempfile.gettempdir(), "$TMPDIR"),
+        ("/tmp", "$TMPDIR"),
+    ):
+        for variant in (path, os.path.realpath(path)):
+            variant = variant.rstrip("/\\")
+            if len(variant) > 1:
+                places.setdefault(variant, label)
+    return [
+        (re.compile(re.escape(path) + r"(?![\w.-])"), label)
+        for path, label in sorted(places.items(), key=lambda item: -len(item[0]))
+    ]
+
+
+PRIVATE_PLACES = _private_places()
+
+
+def redact_paths(value):
+    """`value` with every home or temporary path in its strings shortened."""
+    if isinstance(value, str):
+        for pattern, label in PRIVATE_PLACES:
+            value = pattern.sub(lambda match: label, value)
+        return value
+    if isinstance(value, dict):
+        return {redact_paths(key): redact_paths(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact_paths(item) for item in value]
+    return value
+
 
 Phase = namedtuple("Phase", "name action done check screenshot timeout")
 
@@ -381,7 +423,7 @@ class Context:
 
     def write(self, name, data):
         with open(self._path(name), "w", encoding="utf-8") as handle:
-            json.dump(data, handle, indent=2, sort_keys=True)
+            json.dump(redact_paths(data), handle, indent=2, sort_keys=True)
 
     def touch(self, name):
         open(self._path(name), "w").close()
