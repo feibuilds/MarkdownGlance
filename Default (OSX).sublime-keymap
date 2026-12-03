@@ -67,6 +67,19 @@
     },
     {
         "keys": [
+            "super+r"
+        ],
+        "command": "mdglance_go_to_heading",
+        "context": [
+            {
+                "key": "mdglance.preview_focused",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
             "super+equals"
         ],
         "command": "mdglance_zoom",

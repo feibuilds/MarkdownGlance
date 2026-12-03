@@ -767,6 +767,18 @@ class OneRegionTest(PanelControllerTest):
         self.assertEqual(self.reveals, [(1, 4)])
         self.assertEqual(self.record().active, 1)
 
+    def test_a_link_clicked_with_no_panel_open_moves_the_caret_too(self):
+        # No panel has scanned the source, and no edit has; Go to Heading and
+        # a `#slug` link in the body still take the caret to the heading.
+        self.settings = RenderSettings(update_delay_ms=50, enable_toc=False)
+        self.render()
+        self.assertIsNone(self.stage())
+
+        self.controller.heading_shown(1, self.source.buffer_id(), "h1")
+
+        self.assertEqual(self.reveals, [(1, 4)])
+        self.assertEqual(self.record().active, 1)
+
     def test_a_link_clicked_in_the_preview_highlights_that_heading(self):
         self.render()
 

@@ -77,6 +77,12 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    the caret stays where it was when a panel opens by itself. Then toggle focus
    and close: the panel's pane must go with it, leaving the source and the
    preview and no empty pane, whether or not you dragged a divider first.
+   With the panel closed, press `Ctrl+R` in the preview: a list of its
+   headings floats over it, on the section you are reading. Arrow through it
+   and confirm the preview follows and the caret does not; `Escape` puts the
+   preview back; type part of a heading and press `Enter`, and both panes go
+   there. `Ctrl+R` in the source must still be Goto Symbol. Automated as
+   `run-markdownglance`'s `go_to_heading` scenario.
    Zoom from the Markdown file (`Ctrl+=` must resize the preview, not the
    editor font) and with `Ctrl`-scroll over the preview without clicking it
    first; then close the preview and confirm `Ctrl+=` is Sublime's font size

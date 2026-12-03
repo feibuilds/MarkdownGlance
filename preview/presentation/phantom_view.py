@@ -1,5 +1,5 @@
 import time
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Optional, Tuple
 
 import sublime
 
@@ -199,6 +199,33 @@ class PhantomViewBackend:
             return 0.0
         height = view.layout_extent()[1]
         return view.viewport_position()[1] / height if height else 0.0
+
+    def viewport_ratios(self, handle: SurfaceHandle) -> Tuple[float, float]:
+        """The viewport's top and bottom edges as fractions of the document.
+
+        The fractions heading positions are recorded in, so the two can be
+        compared without knowing how the document was laid out.
+        """
+        view = self._view(handle)
+        if view is None:
+            return (0.0, 0.0)
+        height = view.layout_extent()[1]
+        if not height:
+            return (0.0, 0.0)
+        top = view.viewport_position()[1]
+        return (top / height, (top + view.viewport_extent()[1]) / height)
+
+    def scroll_to_ratio(self, handle: SurfaceHandle, ratio: float) -> None:
+        """Put the viewport back where `scroll_ratio` read it, now.
+
+        For a document that is already laid out; `restore_scroll` is the one
+        for a document that has just been painted.
+        """
+        view = self._view(handle)
+        if view is None:
+            return
+        height = view.layout_extent()[1]
+        view.set_viewport_position((0.0, height * max(0.0, ratio)), True)
 
     def restore_scroll(self, handle: SurfaceHandle, ratio: float) -> None:
         """Put a document back where it was, once minihtml has laid it out.

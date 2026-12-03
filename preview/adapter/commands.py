@@ -200,6 +200,45 @@ class MdglanceNavigateCommand(sublime_plugin.WindowCommand):
             container.panel.navigate(self.window, token, slug=slug)
 
 
+class MdglanceGoToHeadingCommand(sublime_plugin.WindowCommand):
+    """The preview's headings in a quick panel over it.
+
+    Sublime Text has no surface that floats over a view and stays there, so
+    the floating table of contents is one you call up: it opens on the section
+    being read, scrolls the preview as you move through it, and Escape puts
+    the preview back. See ADR 0027.
+    """
+
+    def run(self):
+        if not container.loaded:
+            return
+        overlay = container.usecases.heading_overlay(self.window)
+        if overlay is None:
+            return
+
+        def on_highlight(index):
+            container.usecases.show_heading(overlay, index)
+
+        def on_done(index):
+            if index < 0:
+                container.usecases.dismiss_heading_overlay(overlay)
+            else:
+                container.usecases.choose_heading(overlay, index)
+
+        self.window.show_quick_panel(
+            list(overlay.labels),
+            on_done,
+            selected_index=overlay.selected,
+            on_highlight=on_highlight,
+            placeholder="Go to heading",
+        )
+
+    def is_enabled(self):
+        return bool(
+            container.loaded and container.usecases.heading_overlay(self.window)
+        )
+
+
 class MdglanceOpenRelativeCommand(sublime_plugin.WindowCommand):
     def run(self, token="", path=-1, event=None):
         container.usecases.open_relative(self.window, token, path)

@@ -67,6 +67,19 @@
     },
     {
         "keys": [
+            "ctrl+r"
+        ],
+        "command": "mdglance_go_to_heading",
+        "context": [
+            {
+                "key": "mdglance.preview_focused",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
             "ctrl+="
         ],
         "command": "mdglance_zoom",

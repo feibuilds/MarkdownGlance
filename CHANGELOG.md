@@ -21,6 +21,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   it had to handle, and [@tikhomirov](https://github.com/tikhomirov) made the
   first attempt in [#18](https://github.com/feibuilds/MarkdownGlance/pull/18).
   See [ADR 0026](docs/adr/0026-the-preview-can-open-by-itself.md).
+- **Go to Heading.** Press `Ctrl+R` (`Cmd+R` on macOS) in the preview for its
+  headings in a floating list over it, with no pane of its own. It opens on
+  the section you are reading, filters as you type, and scrolls the preview as
+  you move through it. `Enter` goes there, and `Escape` puts the preview back.
+  In the Markdown file the key is still Goto Symbol. See
+  [ADR 0027](docs/adr/0027-go-to-heading-is-a-quick-panel.md).
+
+### Fixed
+
+- A `#heading` link clicked in the preview now moves the caret to that heading
+  even when the contents panel has never been open and the file has not been
+  edited since its preview opened.
 
 ## [0.9.0] - 2026-12-03
 

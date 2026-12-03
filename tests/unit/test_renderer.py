@@ -16,6 +16,7 @@ from MarkdownGlance.preview.domain.contracts import (
     AssetStatus,
     Failed,
     FetchedAsset,
+    Heading,
     Pending,
     Ready,
     RenderRequest,
@@ -535,3 +536,52 @@ class DialectTest(unittest.TestCase):
         second = self.body("[a]\n")
         self.assertIn("https://a.test", first)
         self.assertNotIn("https://a.test", second)
+
+
+class ReadingHeadingTest(unittest.TestCase):
+    """Which section a viewport is on, for Go to Heading to open at."""
+
+    HEADINGS = tuple(
+        Heading(2, "H{}".format(index), "h{}".format(index), index, ratio)
+        for index, ratio in enumerate((0.0, 0.2, 0.5, 0.9))
+    )
+
+    def test_the_last_heading_above_the_reading_line(self):
+        from MarkdownGlance.preview.renderer.toc import reading_heading
+
+        self.assertEqual(reading_heading(self.HEADINGS, 0.0, 0.3), 0)
+        self.assertEqual(reading_heading(self.HEADINGS, 0.25, 0.55), 1)
+        self.assertEqual(reading_heading(self.HEADINGS, 0.48, 0.78), 2)
+
+    def test_a_heading_navigated_to_is_on_the_reading_line(self):
+        # `navigate` puts a heading a tenth of the way down the viewport.
+        from MarkdownGlance.preview.renderer.toc import reading_heading
+
+        height = 0.3
+        top = 0.5 - height * 0.1
+        self.assertEqual(reading_heading(self.HEADINGS, top, top + height), 2)
+
+    def test_the_heading_gone_to_wins_only_while_it_is_on_screen(self):
+        from MarkdownGlance.preview.renderer.toc import reading_heading
+
+        self.assertEqual(reading_heading(self.HEADINGS, 0.7, 1.0, "h3"), 3)
+        self.assertEqual(reading_heading(self.HEADINGS, 0.0, 0.3, "h3"), 0)
+
+    def test_no_headings(self):
+        from MarkdownGlance.preview.renderer.toc import heading_labels, reading_heading
+
+        self.assertEqual(reading_heading((), 0.0, 1.0), 0)
+        self.assertEqual(heading_labels(()), ())
+
+    def test_labels_indent_from_the_shallowest_level(self):
+        from MarkdownGlance.preview.renderer.toc import INDENT, heading_labels
+
+        headings = (
+            Heading(2, "Two", "two", 0, 0.0),
+            Heading(4, "Four", "four", 1, 0.5),
+            Heading(3, "", "x", 2, 0.7),
+        )
+        self.assertEqual(
+            heading_labels(headings),
+            ("Two", INDENT * 2 + "Four", INDENT + "(untitled)"),
+        )

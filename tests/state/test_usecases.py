@@ -148,6 +148,8 @@ class Backend:
         self.navigations = []
         self.updates = []
         self.scrolled_to = {}
+        self.viewports = {}
+        self.scrolled_back = []
         self.titles = []
         self.themes = {}
 
@@ -197,6 +199,12 @@ class Backend:
 
     def restore_scroll(self, handle, ratio):
         self.scrolled_to[handle.id] = ratio
+
+    def viewport_ratios(self, handle):
+        return self.viewports.get(handle.id, (0.0, 0.2))
+
+    def scroll_to_ratio(self, handle, ratio):
+        self.scrolled_back.append((handle.id, ratio))
 
     def update(self, handle, html):
         self.updates.append((handle.id, html))
@@ -306,6 +314,7 @@ class Panel:
         self.rendered = []
         self.closed = []
         self.shown = []
+        self.records = {}
 
     def document_rendered(self, window_id, buffer_id, document):
         self.rendered.append((window_id, buffer_id, document))
@@ -315,6 +324,9 @@ class Panel:
 
     def heading_shown(self, window_id, buffer_id, slug):
         self.shown.append((window_id, buffer_id, slug))
+
+    def document(self, window_id, buffer_id):
+        return self.records.get((window_id, buffer_id))
 
 
 class Fixture(unittest.TestCase):
@@ -586,6 +598,116 @@ class RenderedSessionTest(Fixture):
         self.usecases.source_closed(self.window, 10)
         self.assertEqual(self.panel.closed, [(1, 10)])
         self.assertIsNone(self.manager.get(session.id))
+
+
+class PanelRecord:
+    def __init__(self, active_slug=None):
+        self.active_slug = active_slug
+
+
+class HeadingOverlayTest(RenderedSessionTest):
+    """Go to Heading: the preview's headings in a quick panel over it."""
+
+    def document(self):
+        return PreviewDocument(
+            1,
+            "<p>body</p>",
+            (
+                Heading(1, "Top", "top", 0, 0.0),
+                Heading(2, "Alpha", "alpha", 1, 0.2),
+                Heading(3, "Alpha one", "alpha-one", 2, 0.3),
+                Heading(2, "Beta", "beta", 3, 0.6),
+                Heading(2, "Gamma", "gamma", 4, 0.95),
+            ),
+            (),
+            (),
+            (),
+        )
+
+    def overlay(self, viewport=(0.25, 0.45)):
+        self.open()
+        self.backend.viewports[self.surface().id] = viewport
+        self.backend.scrolled_to[self.surface().id] = viewport[0]
+        self.focus_surface()
+        self.backend.navigations = []
+        return self.usecases.heading_overlay(self.window)
+
+    def test_only_a_focused_preview_has_one(self):
+        self.open()
+        self.window._active = self.source.sheet()
+        self.assertIsNone(self.usecases.heading_overlay(self.window))
+
+    def test_a_preview_without_headings_has_none(self):
+        session = self.open()
+        session.last_document = PreviewDocument(1, "<p>body</p>", (), (), (), ())
+        self.focus_surface()
+        self.assertIsNone(self.usecases.heading_overlay(self.window))
+
+    def test_entries_are_indented_by_depth_and_open_on_the_section_read(self):
+        overlay = self.overlay()
+        step = "\u2007\u2007\u2007"
+        self.assertEqual(
+            overlay.labels,
+            ("Top", step + "Alpha", step * 2 + "Alpha one", step + "Beta", step + "Gamma"),
+        )
+        self.assertEqual(overlay.slugs[overlay.selected], "alpha")
+        self.assertEqual(overlay.scroll, 0.25)
+
+    def test_the_heading_last_gone_to_wins_while_it_is_on_screen(self):
+        # Gamma is too near the end to reach the reading line; going there
+        # leaves the line in Beta, and the reader is still on Gamma.
+        self.panel.records[(1, 10)] = PanelRecord("gamma")
+        overlay = self.overlay(viewport=(0.6, 1.0))
+        self.assertEqual(overlay.slugs[overlay.selected], "gamma")
+
+    def test_a_highlight_scrolls_the_preview_and_nothing_else(self):
+        overlay = self.overlay()
+
+        # The panel opens on the section being read, and says so.
+        self.usecases.show_heading(overlay, overlay.selected)
+        self.assertEqual(self.backend.navigations, [])
+
+        self.usecases.show_heading(overlay, 3)
+
+        self.assertEqual(self.backend.navigations, [(self.surface().id, "beta")])
+        self.assertEqual(self.panel.shown, [])
+
+    def test_choosing_moves_the_caret_too(self):
+        overlay = self.overlay()
+        self.usecases.show_heading(overlay, 3)
+
+        self.usecases.choose_heading(overlay, 3)
+
+        self.assertEqual(self.panel.shown, [(1, 10, "beta")])
+
+    def test_escape_puts_the_preview_back(self):
+        overlay = self.overlay()
+        self.usecases.show_heading(overlay, 4)
+
+        self.usecases.dismiss_heading_overlay(overlay)
+
+        self.assertEqual(self.backend.scrolled_back, [(self.surface().id, 0.25)])
+        self.assertEqual(self.panel.shown, [])
+
+    def test_escape_without_a_move_leaves_the_preview_alone(self):
+        overlay = self.overlay()
+        self.usecases.dismiss_heading_overlay(overlay)
+        self.assertEqual(self.backend.scrolled_back, [])
+
+    def test_a_document_that_left_the_stage_is_not_scrolled(self):
+        overlay = self.overlay()
+        second_source = View(20, filename=os.path.join(BASE, "second.md"))
+        second_source._window = self.window
+        self.usecases.open_side_by_side(self.window, second_source)
+        self.backend.navigations = []
+
+        self.usecases.show_heading(overlay, 3)
+        self.usecases.choose_heading(overlay, 3)
+        self.usecases.dismiss_heading_overlay(overlay)
+
+        self.assertEqual(self.backend.navigations, [])
+        self.assertEqual(self.panel.shown, [])
+        self.assertEqual(self.backend.scrolled_back, [])
 
 
 class RepaintCostTest(RenderedSessionTest):

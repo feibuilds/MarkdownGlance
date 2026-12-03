@@ -1,5 +1,6 @@
 import os.path
-from typing import Callable, Optional
+from dataclasses import dataclass
+from typing import Callable, Optional, Tuple
 
 from ..assets.math import formula_appearance
 from ..assets.mermaid import diagram_appearance
@@ -14,6 +15,7 @@ from ..domain.contracts import (
 from ..domain.paths import HOST
 from ..renderer.errors import ERROR_NOTE, error_card
 from ..renderer.stylesheet import represent
+from ..renderer.toc import heading_labels, reading_heading
 from .ports import GroupRole
 from .session import CloseCause, PreviewSession, SessionState
 
@@ -45,6 +47,28 @@ def _baked_colours_stale(
         )
         or (new != old and document is not None and document.highlighted)
     )
+
+
+@dataclass
+class HeadingOverlay:
+    """The headings a Go to Heading quick panel offers, and what it changed.
+
+    Made when the panel opens and handed back with every highlight and with
+    the final answer, so that each can check the preview is still showing the
+    document the list was made from.
+    """
+
+    session_id: str
+    surface_id: int
+    slugs: Tuple[str, ...]
+    labels: Tuple[str, ...]
+    # The entry the panel opens on: the section being read.
+    selected: int
+    # Where the preview was, to go back to on Escape.
+    scroll: float
+    # The entry the preview is scrolled to, and whether a highlight moved it.
+    shown: int = -1
+    moved: bool = False
 
 
 class UseCases:
@@ -389,6 +413,86 @@ class UseCases:
         ):
             return False
         return self.backend.navigate(stage.surface, slug)
+
+    def heading_overlay(self, window) -> Optional[HeadingOverlay]:
+        """What a Go to Heading quick panel over the focused preview lists.
+
+        None unless the focus is on a preview whose document has headings: the
+        source has Sublime Text's own Goto Symbol for the same list.
+        """
+        sheet = window.active_sheet()
+        view = sheet.view() if sheet is not None else None
+        session = self.manager.for_surface(view.id()) if view is not None else None
+        if session is None or session.last_document is None:
+            return None
+        headings = tuple(session.last_document.headings)
+        stage = self._showing_stage(session)
+        if stage is None or not headings:
+            return None
+        top, bottom = self.backend.viewport_ratios(stage.surface)
+        record = (
+            self.panel.document(session.window_id, session.source_buffer_id)
+            if self.panel is not None
+            else None
+        )
+        selected = reading_heading(
+            headings, top, bottom, record.active_slug if record else None
+        )
+        return HeadingOverlay(
+            session.id,
+            stage.surface.id,
+            tuple(heading.slug for heading in headings),
+            heading_labels(headings),
+            selected,
+            self.backend.scroll_ratio(stage.surface),
+            shown=selected,
+        )
+
+    def _overlay_session(self, overlay: HeadingOverlay, index: int):
+        """The session the overlay was made for, if it is still on screen and
+        `index` is one of its entries."""
+        session = self.manager.get(overlay.session_id)
+        if session is None or not 0 <= index < len(overlay.slugs):
+            return None
+        stage = self._showing_stage(session)
+        if stage is None or stage.surface.id != overlay.surface_id:
+            return None
+        return session
+
+    def show_heading(self, overlay: HeadingOverlay, index: int) -> None:
+        """An entry was highlighted: scroll the preview to it, and only that.
+
+        The caret stays where it is until an entry is chosen, so that Escape
+        has only the preview to put back. The entry the panel opens on is
+        already the one being read, and is not scrolled to.
+        """
+        if index == overlay.shown:
+            return
+        session = self._overlay_session(overlay, index)
+        if session is not None and self._scroll(session, overlay.slugs[index]):
+            overlay.shown = index
+            overlay.moved = True
+
+    def choose_heading(self, overlay: HeadingOverlay, index: int) -> None:
+        """An entry was chosen: go there as a `#slug` link in the body would,
+        which moves the caret and the contents panel's highlight as well."""
+        session = self._overlay_session(overlay, index)
+        if session is None:
+            return
+        slug = overlay.slugs[index]
+        if self._scroll(session, slug) and self.panel is not None:
+            self.panel.heading_shown(
+                session.window_id, session.source_buffer_id, slug
+            )
+
+    def dismiss_heading_overlay(self, overlay: HeadingOverlay) -> None:
+        """Escape: the preview goes back to where it was before the panel."""
+        if not overlay.moved:
+            return
+        session = self.manager.get(overlay.session_id)
+        stage = self._showing_stage(session) if session is not None else None
+        if stage is not None and stage.surface.id == overlay.surface_id:
+            self.backend.scroll_to_ratio(stage.surface, overlay.scroll)
 
     def open_relative(self, window, token: str, path: int) -> None:
         session = self._session_for_action_token(window, token)

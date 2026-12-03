@@ -23,7 +23,8 @@ and [light](docs/screenshots/preview-and-toc-light.png) themes.
 - **Read your way**: side-by-side or full-screen preview, with adjustable zoom.
 - **Keep your theme**: the preview follows your editor's colours.
 - **Navigate long documents** with one panel that shows the source outline
-  while you edit and the preview's table of contents while you read.
+  while you edit and the preview's table of contents while you read, or with
+  a floating list of headings you call up over the preview.
 - **One preview, whatever you have open**: the preview and the contents panel
   follow you between files rather than piling up a tab each.
 - **Where you left it**: reopen Sublime Text and the preview comes back on the
@@ -92,6 +93,7 @@ instead of `Ctrl` for the shortcuts below.
 | MarkdownGlance: Open Preview to the Side | `Ctrl+K`, then `V` |
 | MarkdownGlance: Toggle Preview | `Ctrl+Shift+V` |
 | MarkdownGlance: Toggle Contents Panel | `Ctrl+Shift+B` |
+| MarkdownGlance: Go to Heading | `Ctrl+R`, in the preview |
 | MarkdownGlance: Zoom In / Out | `Ctrl+=`, `Ctrl+-` |
 | MarkdownGlance: Reset Zoom | `Ctrl+0`, in the preview |
 | Preferences: MarkdownGlance Settings | — |
@@ -167,6 +169,12 @@ Closing its tab hides it until you ask for it again.
 
 The panel adjusts its width to fit the headings. Drag the divider if you
 prefer to set the width yourself.
+
+**Go to Heading** (`Ctrl+R` in the preview) shows the same list as a floating
+box over the preview instead, with no pane of its own. It opens on the section
+you are reading. Type to filter, and the preview scrolls as you move through
+the list. Press `Enter` to go to a heading, or `Escape` to return to where you
+were. In your Markdown file, `Ctrl+R` is still Sublime Text's **Goto Symbol**.
 
 ## Settings
 

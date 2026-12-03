@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
-from typing import Callable, Dict, List, Optional, Protocol, Sequence, Set
+from typing import Callable, Dict, List, Optional, Protocol, Sequence, Set, Tuple
 
 from ..domain.contracts import AssetKey, AssetResult, ThemeSnapshot
 
@@ -50,6 +50,10 @@ class PresentationBackend(Protocol):
     ) -> None: ...
 
     def scroll_ratio(self, handle: SurfaceHandle) -> float: ...
+
+    def viewport_ratios(self, handle: SurfaceHandle) -> Tuple[float, float]: ...
+
+    def scroll_to_ratio(self, handle: SurfaceHandle, ratio: float) -> None: ...
 
     def restore_scroll(self, handle: SurfaceHandle, ratio: float) -> None: ...
 

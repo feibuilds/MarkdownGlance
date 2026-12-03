@@ -69,6 +69,7 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh panel_toggle  # Ctrl+Shift+B with no preview open
 .claude/skills/run-markdownglance/drive.sh preview_switch # scroll, switch document, switch back
 .claude/skills/run-markdownglance/drive.sh panel_navigation # a panel click moves both panes
+.claude/skills/run-markdownglance/drive.sh go_to_heading  # Ctrl+R in the preview: open on the section read, browse, Escape, Enter
 .claude/skills/run-markdownglance/drive.sh zoom_reach     # zoom keys and wheel, real input
 .claude/skills/run-markdownglance/drive.sh keyboard_scroll # arrows, pages, Home/End in a focused preview and panel
 .claude/skills/run-markdownglance/drive.sh svg_render      # local SVG, badge and WebP, needs network and resvg

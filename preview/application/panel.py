@@ -401,6 +401,13 @@ class PanelController:
             return
         window = self.window_for_id(window_id)
         source = self._source_for_buffer(window, buffer_id)
+        if not record.headings and source is not None:
+            # Nothing has scanned this source yet: no panel has been open on
+            # it, and it has not been edited since its preview opened. Without
+            # the scan there is no line to pair the heading with.
+            record.headings = scan_outline(self.read_source(source))
+            record.active = active_ordinal(record.headings, self.caret_row(source))
+            record.realign()
         line = record.links.line_for(slug)
         if record.active_slug == slug and line is None:
             return
