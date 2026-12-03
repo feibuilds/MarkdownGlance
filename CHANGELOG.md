@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
 ### Added
 
 - **GFM task lists render as theme-coloured checkboxes.** Checked `[x]` and
@@ -35,7 +37,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   preview open, the file Goto Anything showed as you typed turned the preview
   into *RuntimeError: source view is gone*, and the card stayed after you
   pressed Enter. The preview now shows that file, and Escape brings back the
-  one you came from.
+  one you came from. Found while testing
+  [#18](https://github.com/feibuilds/MarkdownGlance/pull/18) by
+  [@tikhomirov](https://github.com/tikhomirov).
 - **A link clicked in the preview keeps the project's path to the file.** A
   document reached through a symlinked folder, such as `project/docs` linking
   to a folder kept elsewhere, used to open its linked documents by their real
@@ -645,7 +649,8 @@ First public release.
 - `MarkdownGlance: Copy Diagnostics`, which redacts source text, paths, URLs
   and Mermaid payloads.
 
-[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.8.0...HEAD
+[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.6.0...0.7.0
 [0.6.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.5.3...0.6.0
