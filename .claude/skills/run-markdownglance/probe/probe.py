@@ -109,6 +109,7 @@ _XDOTOOL_KEYS = {
     "escape": "Escape", "enter": "Return", "tab": "Tab", "up": "Up",
     "down": "Down", "left": "Left", "right": "Right", "pageup": "Prior",
     "pagedown": "Next", "home": "Home", "end": "End", "equals": "equal",
+    "f3": "F3",
 }
 _XDOTOOL_MODIFIERS = {
     "primary": "ctrl", "ctrl": "ctrl", "shift": "shift", "alt": "alt",
@@ -117,7 +118,7 @@ _XDOTOOL_MODIFIERS = {
 _MAC_KEY_CODES = {
     "escape": 53, "enter": 36, "tab": 48, "up": 126, "down": 125, "left": 123,
     "right": 124, "pageup": 116, "pagedown": 121, "home": 115, "end": 119,
-    "equals": 24, "minus": 27,
+    "equals": 24, "minus": 27, "f3": 99,
 }
 _MAC_MODIFIERS = {
     "primary": "command", "super": "command", "ctrl": "control",

@@ -303,5 +303,114 @@
                 "operand": true
             }
         ]
+    },
+    {
+        "keys": [
+            "ctrl+f"
+        ],
+        "command": "mdglance_find",
+        "context": [
+            {
+                "key": "mdglance.preview_focused",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
+            "f3"
+        ],
+        "command": "mdglance_find_next",
+        "args": {
+            "forward": true
+        },
+        "context": [
+            {
+                "key": "mdglance.preview_focused",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
+            "shift+f3"
+        ],
+        "command": "mdglance_find_next",
+        "args": {
+            "forward": false
+        },
+        "context": [
+            {
+                "key": "mdglance.preview_focused",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
+            "f3"
+        ],
+        "command": "mdglance_find_next",
+        "args": {
+            "forward": true
+        },
+        "context": [
+            {
+                "key": "mdglance.find_panel",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
+            "enter"
+        ],
+        "command": "mdglance_find_next",
+        "args": {
+            "forward": true
+        },
+        "context": [
+            {
+                "key": "mdglance.find_panel",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
+            "shift+f3"
+        ],
+        "command": "mdglance_find_next",
+        "args": {
+            "forward": false
+        },
+        "context": [
+            {
+                "key": "mdglance.find_panel",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
+    },
+    {
+        "keys": [
+            "shift+enter"
+        ],
+        "command": "mdglance_find_next",
+        "args": {
+            "forward": false
+        },
+        "context": [
+            {
+                "key": "mdglance.find_panel",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
     }
 ]

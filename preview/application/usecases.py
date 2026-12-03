@@ -14,10 +14,12 @@ from ..domain.contracts import (
 )
 from ..domain.paths import HOST
 from ..renderer.errors import ERROR_NOTE, error_card
+from ..renderer.find import anchors_of, locate, status
 from ..renderer.stylesheet import represent
 from ..renderer.toc import heading_labels, reading_heading
 from .ports import GroupRole
 from .session import CloseCause, PreviewSession, SessionState
+from .stage import FindState
 
 
 def _has_asset(document: Optional[PreviewDocument], kind: AssetKind) -> bool:
@@ -204,6 +206,8 @@ class UseCases:
         if outgoing is not None and stage.surface is not None:
             stage.scroll[outgoing.id] = self.backend.scroll_ratio(stage.surface)
         stage.showing = session.id
+        if stage.find is not None and stage.find.session_id != session.id:
+            stage.find = None
         if stage.surface is None or not self.backend.is_alive(stage.surface):
             return
         self.backend.set_title(
@@ -324,6 +328,7 @@ class UseCases:
         """
         if stage.surface is None:
             return
+        body_html = self._mark_found(stage, session, body_html)
         self.backend.apply_theme(stage.surface, session.theme)
         self.backend.update(
             stage.surface,
@@ -335,6 +340,114 @@ class UseCases:
                 font_family=session.settings.font_family,
             ),
         )
+
+    def _mark_found(self, stage, session: PreviewSession, body_html: str) -> str:
+        """The body with a Find in preview's matches marked, if one is open.
+
+        Every paint goes through here, so an edit, a zoom or a theme change
+        under an open Find keeps its marks; the matches are looked for again
+        only when the body itself changed.
+        """
+        find = stage.find
+        if find is None or find.session_id != session.id or not body_html:
+            return body_html
+        matches = find.matches
+        if matches is None or matches.body_html is not body_html:
+            document = session.last_document
+            matches = locate(
+                body_html,
+                find.query,
+                anchors_of(document.headings) if document is not None else {},
+            )
+            find.matches = matches
+        if not len(matches):
+            return body_html
+        find.current = min(find.current, len(matches) - 1)
+        return matches.mark(find.current)
+
+    def _find_stage(self, window):
+        """The stage of the focused preview, and the document on it."""
+        stage = self.manager.stage(window.id())
+        if stage is None or stage.surface is None or not stage.showing:
+            return None, None
+        session = self.manager.get(stage.showing)
+        if session is None or session.last_document is None:
+            return None, None
+        return stage, session
+
+    def find_available(self, window) -> bool:
+        """Whether Find in preview has something to search: the focus is on a
+        preview with a document on it."""
+        stage, _ = self._find_stage(window)
+        return stage is not None and self._stage_focused(window, stage)
+
+    def find_query(self, window) -> str:
+        stage, _ = self._find_stage(window)
+        return stage.last_query if stage is not None else ""
+
+    def find(self, window, query: str) -> str:
+        """Look for `query`, starting at the top of the viewport. Returns the
+        status line to show. Asking again for what is already found is a no-op,
+        so the panel can report every change it sees."""
+        stage, session = self._find_stage(window)
+        if stage is None:
+            return ""
+        find = stage.find
+        if find is not None and find.session_id == session.id and find.query == query:
+            return status(len(find.matches or ()), find.current, query)
+        stage.last_query = query
+        if not query.strip():
+            stage.find = None
+            self.represent(session)
+            return ""
+        find = FindState(session.id, query)
+        stage.find = find
+        document = session.last_document
+        find.matches = locate(
+            document.body_html, query, anchors_of(document.headings)
+        )
+        top, _ = self.backend.viewport_ratios(stage.surface)
+        find.current = find.matches.first_from(top)
+        self.represent(session)
+        self._reveal_found(stage)
+        return status(len(find.matches), find.current, query)
+
+    def find_step(self, window, forward: bool = True) -> str:
+        """Go to the next match, or the previous one, wrapping at the ends."""
+        stage, session = self._find_stage(window)
+        find = stage.find if stage is not None else None
+        if find is None or find.session_id != session.id or find.matches is None:
+            return ""
+        count = len(find.matches)
+        if count:
+            find.current = (find.current + (1 if forward else -1)) % count
+            self.represent(session)
+            self._reveal_found(stage)
+        return status(count, find.current, find.query)
+
+    def find_close(self, window) -> None:
+        """The panel closed: the marks go, the preview stays where it is."""
+        stage, session = self._find_stage(window)
+        if stage is None or stage.find is None:
+            return
+        stage.find = None
+        self.represent(session)
+
+    def _reveal_found(self, stage) -> None:
+        """Scroll the current match into view, unless it is already well in it.
+
+        The position is an estimate, so a match is put a third of the way down
+        rather than at the edge, where a small error would hide it.
+        """
+        find = stage.find
+        if find is None or not find.matches:
+            return
+        ratio = find.matches.ratios[find.current]
+        top, bottom = self.backend.viewport_ratios(stage.surface)
+        span = bottom - top
+        if span > 0 and top + 0.1 * span <= ratio <= bottom - 0.2 * span:
+            return
+        self.backend.scroll_to_ratio(stage.surface, max(0.0, ratio - 0.3 * span))
 
     def _showing_stage(self, session: PreviewSession):
         """The stage this document is on, or None while it is not on one.

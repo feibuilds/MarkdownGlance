@@ -7,6 +7,7 @@ import sys
 import sublime
 import sublime_plugin
 
+from ..presentation.contexts import FIND_PANEL_KEY
 from .container import container
 
 
@@ -237,6 +238,108 @@ class MdglanceGoToHeadingCommand(sublime_plugin.WindowCommand):
         return bool(
             container.loaded and container.usecases.heading_overlay(self.window)
         )
+
+
+# Every keystroke would otherwise cost a full minihtml layout.
+FIND_DELAY_MS = 150
+# The open Find in preview panel: its view, and a counter that retires the
+# searches a later keystroke has made stale.
+_find = {"panel": None, "pending": 0}
+
+
+def _find_report(window, text):
+    if text:
+        window.status_message(text)
+
+
+def _find_panel_text():
+    panel = _find["panel"]
+    if panel is None or not panel.is_valid():
+        return None
+    return panel.substr(sublime.Region(0, panel.size()))
+
+
+class MdglanceFindCommand(sublime_plugin.WindowCommand):
+    """Find in preview: search the rendered text, not the source.
+
+    The preview is an empty buffer under one phantom, so Sublime Text's Find
+    panel has nothing to search. This opens an input panel instead; matches
+    are marked as you type, Enter and Shift+Enter step through them, and
+    Escape takes the marks away and leaves the preview where it is.
+    """
+
+    def run(self):
+        if not container.loaded or not container.usecases.find_available(self.window):
+            return
+        window = self.window
+        usecases = container.usecases
+
+        def search(text):
+            _find["pending"] += 1
+            _find_report(window, usecases.find(window, text))
+
+        def on_change(text):
+            _find["pending"] += 1
+            token = _find["pending"]
+
+            def later():
+                if token == _find["pending"]:
+                    _find_report(window, usecases.find(window, text))
+
+            sublime.set_timeout(later, FIND_DELAY_MS)
+
+        def finish():
+            _find["pending"] += 1
+            if panel.is_valid():
+                panel.settings().erase(FIND_PANEL_KEY)
+            if _find["panel"] is not None and _find["panel"].id() == panel.id():
+                _find["panel"] = None
+            usecases.find_close(window)
+
+        def on_done(text):
+            # Enter is bound to the next match while the panel is ours; this
+            # runs only if that binding did not, and leaves the preview at
+            # the match.
+            search(text)
+            finish()
+
+        initial = usecases.find_query(window)
+        panel = window.show_input_panel(
+            "Find in preview:", initial, on_done, on_change, finish
+        )
+        panel.settings().set(FIND_PANEL_KEY, True)
+        panel.sel().clear()
+        panel.sel().add(sublime.Region(0, panel.size()))
+        _find["panel"] = panel
+        if initial:
+            search(initial)
+
+    def is_enabled(self):
+        return bool(
+            container.loaded and container.usecases.find_available(self.window)
+        )
+
+
+class MdglanceFindNextCommand(sublime_plugin.WindowCommand):
+    """The next match, or the previous one with `forward` false.
+
+    From inside the panel, text typed faster than the search delay is looked
+    for first. From a preview with no panel open, it opens one.
+    """
+
+    def run(self, forward=True):
+        if not container.loaded:
+            return
+        text = _find_panel_text()
+        if text is None:
+            self.window.run_command("mdglance_find")
+            return
+        usecases = container.usecases
+        if text != usecases.find_query(self.window):
+            _find["pending"] += 1
+            _find_report(self.window, usecases.find(self.window, text))
+            return
+        _find_report(self.window, usecases.find_step(self.window, forward))
 
 
 class MdglanceOpenRelativeCommand(sublime_plugin.WindowCommand):

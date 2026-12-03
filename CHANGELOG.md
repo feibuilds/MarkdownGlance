@@ -6,6 +6,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Find in Preview.** Press `Ctrl+F` (`Cmd+F` on macOS) in the preview to
+  search its rendered text; Sublime Text's own Find panel had nothing to
+  search there. Matches are marked as you type, `Enter` and `Shift+Enter`
+  (or `F3` and `Shift+F3`; `Cmd+G` and `Cmd+Shift+G` on macOS) step through
+  them, and `Escape` clears them. In the Markdown file the key is still Find.
+  See
+  [ADR 0028](docs/adr/0028-find-in-preview-searches-the-rendered-text.md).
+
 ## [0.10.0] - 2026-12-03
 
 ### Added

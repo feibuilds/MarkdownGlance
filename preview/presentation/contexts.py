@@ -1,5 +1,9 @@
 import sublime
 
+# Set on the input panel while it is Find in preview's, so that Enter and the
+# other step keys reach `mdglance_find_next` from inside it.
+FIND_PANEL_KEY = "mdglance.find_panel"
+
 
 def context_result(actual, operator, operand):
     expected = bool(operand)

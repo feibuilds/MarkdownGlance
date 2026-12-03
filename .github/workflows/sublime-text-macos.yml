@@ -8,7 +8,7 @@ on:
     inputs:
       scenarios:
         description: Scenarios to run, space-separated
-        default: preview tasklist highlight preview_scheme follow_focus panel_toggle preview_switch panel_navigation go_to_heading supsub render_failure stale_libraries goto_anything auto_open keyboard_scroll zoom_reach close_source
+        default: preview tasklist highlight preview_scheme follow_focus panel_toggle preview_switch panel_navigation go_to_heading find supsub render_failure stale_libraries goto_anything auto_open keyboard_scroll zoom_reach close_source
 
 jobs:
   scenarios:

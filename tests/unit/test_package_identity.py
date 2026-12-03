@@ -13,6 +13,10 @@ PLATFORMS = ("Linux", "OSX", "Windows")
 # Sublime names the "=" and "-" keys on macOS; the literal characters Linux and
 # Windows accept never match there, so the OSX keymap must spell them out.
 MACOS_KEY_NAMES = {"=": "equals", "-": "minus"}
+# Find Next and Find Previous are F3 and Shift+F3 on Linux and Windows but
+# Cmd+G and Cmd+Shift+G on macOS, where Sublime Text binds no F3 at all
+# (ADR 0028).
+MACOS_FIND_KEYS = {"f3": "super+g", "shift+f3": "super+shift+g"}
 # Cmd+Up and Cmd+Down are how macOS goes to the top and bottom of a document,
 # and there is no Linux or Windows key to spell them from (ADR 0020).
 MACOS_ONLY_KEYS = frozenset({"super+up", "super+down"})
@@ -34,13 +38,17 @@ SINGLE_STROKE_OUTSIDE_PREVIEW = frozenset(
         "super+minus",
     }
 )
-# Contexts that are true only inside a view this package created.
+# Contexts that are true only inside a view this package created. The input
+# panel Find in preview opens counts: the flag is set on it only while it is
+# that panel.
 OWN_SURFACE_CONTEXTS = frozenset(
-    {"mdglance.preview_focused", "mdglance.panel_focused"}
+    {"mdglance.preview_focused", "mdglance.panel_focused", "mdglance.find_panel"}
 )
 
 
 def as_macos_key(key):
+    if key in MACOS_FIND_KEYS:
+        return MACOS_FIND_KEYS[key]
     prefix, plus, last = key.replace("ctrl+", "super+").rpartition("+")
     return prefix + plus + MACOS_KEY_NAMES.get(last, last)
 

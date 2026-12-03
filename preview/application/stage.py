@@ -22,6 +22,17 @@ from .ports import SurfaceHandle
 
 
 @dataclass
+class FindState:
+    """A Find in preview in progress: which document, what, which match."""
+
+    session_id: str
+    query: str
+    current: int = 0
+    # `find.Matches` for the body last painted, so a step does not search again.
+    matches: object = None
+
+
+@dataclass
 class PreviewStage:
     id: str
     window_id: int
@@ -35,6 +46,10 @@ class PreviewStage:
     # the surface is one viewport, and a document put back at the pixel it
     # left would be in the wrong place after a divider drag or a zoom.
     scroll: Dict[str, float] = field(default_factory=dict)
+    # Find in preview, while its panel is open; None otherwise.
+    find: Optional["FindState"] = None
+    # The last thing looked for, to fill the panel with next time.
+    last_query: str = ""
 
     def is_showing(self, session_id: str) -> bool:
         return self.showing is not None and self.showing == session_id

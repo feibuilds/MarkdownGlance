@@ -94,6 +94,7 @@ instead of `Ctrl` for the shortcuts below.
 | MarkdownGlance: Toggle Preview | `Ctrl+Shift+V` |
 | MarkdownGlance: Toggle Contents Panel | `Ctrl+Shift+B` |
 | MarkdownGlance: Go to Heading | `Ctrl+R`, in the preview |
+| MarkdownGlance: Find in Preview | `Ctrl+F`, in the preview |
 | MarkdownGlance: Zoom In / Out | `Ctrl+=`, `Ctrl+-` |
 | MarkdownGlance: Reset Zoom | `Ctrl+0`, in the preview |
 | Preferences: MarkdownGlance Settings | — |
@@ -175,6 +176,13 @@ box over the preview instead, with no pane of its own. It opens on the section
 you are reading. Type to filter, and the preview scrolls as you move through
 the list. Press `Enter` to go to a heading, or `Escape` to return to where you
 were. In your Markdown file, `Ctrl+R` is still Sublime Text's **Goto Symbol**.
+
+**Find in Preview** (`Ctrl+F` in the preview) searches the rendered text, not
+the Markdown. Every match is marked as you type, starting from the part you
+are looking at. `Enter` and `Shift+Enter` (or `F3` and `Shift+F3`; `Cmd+G` and
+`Cmd+Shift+G` on macOS) step
+through them and scroll the preview; `Escape` clears the marks. In your
+Markdown file, `Ctrl+F` is still Sublime Text's **Find**.
 
 ## Settings
 

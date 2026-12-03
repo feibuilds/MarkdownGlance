@@ -5,6 +5,7 @@ import sublime_plugin
 
 from ..presentation.phantom_view import OWNER_KEY
 from ..presentation.contexts import (
+    FIND_PANEL_KEY,
     context_result,
     markdown_source,
     panel_focused,
@@ -173,6 +174,12 @@ class MarkdownGlanceEventListener(sublime_plugin.EventListener):
         if key == "mdglance.panel_focused":
             return context_result(
                 panel_focused(window, container.panel.owns_surface),
+                operator,
+                operand,
+            )
+        if key == "mdglance.find_panel":
+            return context_result(
+                bool(view is not None and view.settings().get(FIND_PANEL_KEY)),
                 operator,
                 operand,
             )

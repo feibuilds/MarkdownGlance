@@ -394,3 +394,14 @@ span.math-inline img {
 .source-outline-ancestor {
     background-color: var(--preview-surface);
 }
+
+/* Find in preview. Background only, so a match takes no room and the
+   document keeps its height: the scroll position stays where it was. */
+.mg-find {
+    background-color: color(var(--yellowish) alpha(0.3));
+}
+
+.mg-find-current {
+    color: var(--background);
+    background-color: var(--yellowish);
+}

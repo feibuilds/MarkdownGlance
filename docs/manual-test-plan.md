@@ -83,6 +83,14 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    preview back; type part of a heading and press `Enter`, and both panes go
    there. `Ctrl+R` in the source must still be Goto Symbol. Automated as
    `run-markdownglance`'s `go_to_heading` scenario.
+   Press `Ctrl+F` in the preview and type a word the document repeats: every
+   match is marked, the one nearest the top of the viewport is current, and
+   the status bar says which of how many. `Enter` and `Shift+Enter` step and
+   scroll, wrapping at the ends, with the current match on screen; a match
+   that runs into inline code or a link is marked across it. `Escape` clears
+   the marks and leaves the preview where it is; `Ctrl+F` again fills in the
+   last query. `Ctrl+F` in the source must still be Sublime Text's Find.
+   Automated as `run-markdownglance`'s `find` scenario.
    Zoom from the Markdown file (`Ctrl+=` must resize the preview, not the
    editor font) and with `Ctrl`-scroll over the preview without clicking it
    first; then close the preview and confirm `Ctrl+=` is Sublime's font size
