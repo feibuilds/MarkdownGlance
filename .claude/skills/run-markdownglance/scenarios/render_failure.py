@@ -29,6 +29,11 @@ def failed(ctx, snap):
     )
 
 
+# The card's element, not the class name: the stylesheet painted with every
+# document names `.mdglance-error` too.
+CARD = 'class="mdglance-error"'
+
+
 def _painted(ctx):
     container = ctx.container()
     stage = container.manager.stage(ctx.window.id())
@@ -41,7 +46,7 @@ def check(ctx, snap):
     import json
 
     html = _painted(ctx)
-    ctx.note("card: " + " ".join(html.split("mdglance-error", 1)[-1][:200].split()))
+    ctx.note("card: " + " ".join(html.split(CARD, 1)[-1][:200].split()))
     ctx.run("mdglance_copy_diagnostics")
     diagnostics = json.loads(ctx.clipboard())
     last_error = diagnostics.get("last_error") or {}
@@ -49,7 +54,7 @@ def check(ctx, snap):
     ctx.note("last_error: " + json.dumps(last_error)[:300])
     ctx.note("libraries: " + json.dumps(libraries))
     return {
-        "error card painted": "mdglance-error" in html,
+        "error card painted": CARD in html,
         "card names the stage": "<strong>Parse</strong>" in html,
         "card names the exception": "ModuleNotFoundError" in html,
         "card names the library": "pymdownx.superfences" in html,

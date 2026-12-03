@@ -110,14 +110,19 @@ def plant_under_the_preview(ctx):
     ctx.view.run_command("append", {"characters": "\nOne more line.\n"})
 
 
+# The card's element, not the class name: the stylesheet painted with every
+# document names `.mdglance-error` too, which held before any card was drawn.
+CARD = 'class="mdglance-error"'
+
+
 def carded(ctx, snap):
-    return "mdglance-error" in _painted(ctx)
+    return CARD in _painted(ctx)
 
 
 def check_card(ctx, snap):
     sublime.error_message = Stale.error_message
     html = _painted(ctx)
-    ctx.note("card: " + " ".join(html.split("mdglance-error", 1)[-1][:300].split()))
+    ctx.note("card: " + " ".join(html.split(CARD, 1)[-1][:300].split()))
     return {
         "the card carries the exception": "AttributeError" in html
         and "EntryPoints" in html,
