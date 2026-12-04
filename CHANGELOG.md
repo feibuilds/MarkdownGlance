@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-04
+
 ### Added
 
 - **Find in Preview.** Press `Ctrl+F` (`Cmd+F` on macOS) in the preview to
@@ -700,7 +702,8 @@ First public release.
 - `MarkdownGlance: Copy Diagnostics`, which redacts source text, paths, URLs
   and Mermaid payloads.
 
-[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.11.0...HEAD
+[0.11.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.7.0...0.8.0
