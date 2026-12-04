@@ -324,6 +324,31 @@ class LayoutOwner:
     def is_owned(self, window, group: int) -> bool:
         return group in self._owned.get(window.id(), {})
 
+    def home_group(self, window, group: int) -> Optional[int]:
+        """Where a file opened into one of this owner's groups belongs.
+
+        Sublime Text opens a file in the active group, and a click in the
+        preview or the panel makes theirs active. This walks left from such a
+        group, past every group this owner made, to the first one it did not:
+        the source's own pane, the mirror of the walk in `acquire_panel`.
+
+        None when the group is not this owner's, or when nothing to its left
+        is a group of the user's -- a layout this owner cannot read, where a
+        file is better left where Sublime put it than moved somewhere odd.
+        """
+        owned = self._owned.get(window.id(), {})
+        if group not in owned:
+            return None
+        layout = window.layout()
+        current = group
+        while current in owned:
+            if current >= len(layout["cells"]):
+                return None
+            current = left_neighbour(layout, current)
+            if current is None:
+                return None
+        return current
+
     def release_all(self, window, session_id: str, restore: bool = True) -> None:
         """Give back every group this session holds.
 

@@ -99,6 +99,7 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
             # later the view is gone and the same work is safe; after a quit,
             # `on_pre_close_window` has by then ended every session without
             # touching the layout.
+            container.forget_placement(self.view.id())
             window = self.view.window()
             if window is None:
                 return
@@ -121,12 +122,14 @@ class SourceAndSurfaceListener(sublime_plugin.ViewEventListener):
         activation above sees a view that is not Markdown yet and leaves it
         alone. No second activation follows -- the view is already active --
         so the load is the only other chance to notice."""
+        _ui(lambda: container.loaded and container.place(self.view))
         _ui(self._settled)
 
     def _settled(self):
         if not container.loaded or self.view.window() is None:
             return
         window = self.view.window()
+        container.place_kept(self.view)
         container.reconcile(window)
         container.panel.source_renamed(self.view)
         container.panel.refresh_source(self.view)
@@ -205,6 +208,12 @@ class MarkdownGlanceEventListener(sublime_plugin.EventListener):
                 windows[window.id()] = window
         for window in windows.values():
             container.reconcile(window)
+
+    def on_new_async(self, view):
+        """`Ctrl+N` opens the file in the active group, which may be the
+        preview's or the panel's. A tick later, so that a surface this package
+        is making -- `new_file` too -- has been marked as one."""
+        _ui(lambda: container.loaded and container.place(view))
 
     def on_new_window(self, window):
         """A window opened after startup carries a restored session too, when

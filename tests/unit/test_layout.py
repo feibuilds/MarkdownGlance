@@ -162,6 +162,42 @@ class LayoutTest(unittest.TestCase):
         owner.release(window, first, "first")
         self.assertTrue(owner.is_owned(window, first))
 
+    def test_a_file_opened_into_the_preview_or_panel_goes_to_the_source(self):
+        """Sublime opens a file in the active group, which is the preview's or
+        the panel's once either has been clicked. Both send it home to the
+        source's group, walking left past every group this owner made."""
+        window = FakeWindow(ONE)
+        owner = LayoutOwner()
+        preview = owner.acquire(window, 0, GroupRole.PREVIEW, "session")
+        panel = owner.acquire_panel(window, 0, "session")
+
+        self.assertEqual(owner.home_group(window, preview), 0)
+        self.assertEqual(owner.home_group(window, panel), 0)
+        self.assertIsNone(owner.home_group(window, 0))
+
+    def test_the_panel_beside_a_users_pane_sends_files_to_that_pane(self):
+        """With the source in the user's left pane and the panel split off the
+        user's right one, the panel's left neighbour is the user's pane, and
+        that is where a file opened from the panel belongs."""
+        window = FakeWindow(ONE)
+        theirs, _ = split_cell(window.layout(), 0, 0.5)
+        window.set_layout(theirs)
+        owner = LayoutOwner()
+
+        panel = owner.acquire_panel(window, 1, "session")
+
+        self.assertEqual(owner.home_group(window, panel), 1)
+        self.assertIsNone(owner.home_group(window, 1))
+
+    def test_nothing_is_sent_home_once_the_user_restructures_the_layout(self):
+        window = FakeWindow(ONE)
+        owner = LayoutOwner()
+        panel = owner.acquire_panel(window, 0, "session")
+
+        owner.invalidate(window)
+
+        self.assertIsNone(owner.home_group(window, panel))
+
     def test_the_panel_never_lands_in_a_pane_the_user_opened(self):
         window = FakeWindow(ONE)
         owner = LayoutOwner()

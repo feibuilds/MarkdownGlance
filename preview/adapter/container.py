@@ -25,7 +25,7 @@ from ..domain.contracts import RenderRequest, ThemeSnapshot
 from ..domain.paths import HOST
 from ..presentation import window_record
 from ..presentation.layout import LayoutOwner
-from ..presentation.phantom_view import PhantomViewBackend
+from ..presentation.phantom_view import OWNER_KEY, PhantomViewBackend
 from ..renderer.errors import ERROR_NOTE, LIBRARIES_NOTE
 from ..renderer.markdown_engine import library_failure
 from ..renderer.stylesheet import line_px, root_font_px
@@ -68,6 +68,9 @@ class Container:
         self.highlighter = None
         self.clock = None
         self.policy_revision = 0
+        # Goto Anything views shown in a preview's or panel's pane, to be
+        # moved beside the source if Enter keeps them. See `place`.
+        self._unplaced = set()
         self.recent_stages = []
         # Rolling windows of what each half of a repaint cost. `recent_renders`
         # is Python -- parse, table rewrite, serialise -- on the render pool.
@@ -181,6 +184,67 @@ class Container:
         self.usecases.restore(window)
         self.panel.reconcile(window)
         self.usecases.reconcile(window)
+
+    def place(self, view) -> None:
+        """Move a file just opened into the preview's or panel's pane back
+        beside its source. See ADR 0029.
+
+        Sublime Text opens a file in the active group, and clicking the
+        preview or the panel makes theirs active, so a file opened from the
+        sidebar, Goto Anything or `Ctrl+N` landed behind the surface. Only a
+        view being *opened* is moved -- this runs from `on_new` and `on_load`
+        -- so a tab the user drags into one of those panes stays there.
+        """
+        window = view.window()
+        if window is None or view.element() is not None:
+            return
+        settings = view.settings()
+        if settings.get("is_widget") or settings.has(OWNER_KEY):
+            return
+        group, _ = window.get_view_index(view)
+        home = self.layout.home_group(window, group)
+        if home is None:
+            return
+        sheet = view.sheet()
+        if sheet is not None and sheet.is_transient():
+            # Goto Anything's, shown while the user types. Moved now, it would
+            # become a tab of its own and Escape would no longer close it, so
+            # it waits for Enter: see `place_kept`.
+            self._unplaced.add(view.id())
+            return
+        # A sidebar single click's semi-transient view becomes a permanent tab
+        # when it is moved; there is no API to open one in another group.
+        # Only the first click from the preview or panel pays that: the focus
+        # is beside the source afterwards, so the next click opens there.
+        was_active = window.active_view() == view
+        beside = window.active_view_in_group(home)
+        index = (
+            window.get_view_index(beside)[1] + 1
+            if beside is not None
+            else len(window.views_in_group(home))
+        )
+        window.set_view_index(view, home, index)
+        if was_active:
+            window.focus_view(view)
+
+    def place_kept(self, view) -> None:
+        """A Goto Anything view kept with Enter goes beside the source.
+
+        Enter keeps the transient view it was showing and activates it again
+        (ADR 0026), so this runs from every activation and acts only on a view
+        `place` set aside that is no longer transient. Escape closes one
+        instead, and `forget_placement` drops it.
+        """
+        if view.id() not in self._unplaced:
+            return
+        sheet = view.sheet()
+        if sheet is not None and sheet.is_transient():
+            return
+        self._unplaced.discard(view.id())
+        self.place(view)
+
+    def forget_placement(self, view_id: int) -> None:
+        self._unplaced.discard(view_id)
 
     def svg_renderer_found(self) -> bool:
         """Whether an SVG in a document would be drawn, for diagnostics."""

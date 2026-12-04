@@ -556,6 +556,24 @@ class OneRegionTest(PanelControllerTest):
         self.assertIs(self.window.active, preview)
         self.assertEqual(self.backend.focused, [])
 
+    def test_the_focus_comes_back_from_the_group_the_split_made(self):
+        # Splitting a group off focuses the new, empty one. Read after the
+        # split, the focus was nobody's, the panel kept it, and the next file
+        # the user opened went into the panel's pane.
+        preview = self.focus(self.preview_view())
+        acquire = self.layout.acquire_panel
+
+        def split(window, *args, **kwargs):
+            window.active = None
+            return acquire(window, *args, **kwargs)
+
+        self.layout.acquire_panel = split
+
+        self.render()
+
+        self.assertIsNotNone(self.stage())
+        self.assertIs(self.window.active, preview)
+
     # -- the two halves ---------------------------------------------------
 
     def test_focusing_the_source_shows_the_outline_and_the_preview_the_contents(self):

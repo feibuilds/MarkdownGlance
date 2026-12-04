@@ -16,6 +16,17 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   See
   [ADR 0028](docs/adr/0028-find-in-preview-searches-the-rendered-text.md).
 
+### Fixed
+
+- **Files no longer open inside the preview's or the contents panel's pane.**
+  Sublime Text opens a file in the pane that last had the focus. After a click
+  in the preview or the panel, a file opened from the sidebar, Goto Anything,
+  File > Open or `Ctrl+N` therefore landed there, behind the surface. Once
+  such files were closed, an empty pane could be left behind. They now open
+  beside the Markdown file. A contents panel that opens by itself also no
+  longer takes the focus, which on its own was enough to send the next file
+  there. See [ADR 0029](docs/adr/0029-files-open-beside-the-source.md).
+
 ## [0.10.0] - 2026-12-03
 
 ### Added

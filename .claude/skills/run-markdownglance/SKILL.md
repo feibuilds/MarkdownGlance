@@ -81,6 +81,7 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh render_failure  # a broken engine: the card names the stage and the exception, diagnostics carry the traceback
 .claude/skills/run-markdownglance/drive.sh stale_libraries # a Markdown left by another Python: the dialog and the card name the fix
 .claude/skills/run-markdownglance/drive.sh close_source    # the close key on a source: the other document takes the stage, then the last takes preview and panel away
+.claude/skills/run-markdownglance/drive.sh pane_routing    # files opened with the preview or panel focused land beside the source; no empty pane left
 .claude/skills/run-markdownglance/drive.sh math --xvfb   # same, on a private X server
 .claude/skills/run-markdownglance/drive.sh preview --root /tmp/mdglance-st-4200 --xvfb  # the same scenario on build 4200
 ```

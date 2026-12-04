@@ -210,6 +210,13 @@ class PanelController:
         stage.showing_preview = bool(record.document) and self._focus_is_preview(
             window, record.buffer_id
         )
+        # `new_file` focuses the view it makes, and splitting a group off
+        # focuses the new, empty group, so the focus is read before either.
+        # Read after the split, it was the empty group's -- nothing -- and a
+        # panel a render opened kept the focus, so the next file the user
+        # opened went into the panel's pane. Only `toggle` wants the focus
+        # here, and it focuses the panel itself afterwards.
+        was_focused = self._active_view(window)
         if group is None:
             group = self.layout_owner.acquire_panel(
                 window, source_group, stage.id, self._width(stage, record)
@@ -217,9 +224,6 @@ class PanelController:
         else:
             # A group that is already in the window: adopted, not split off.
             self.layout_owner.adopt(window, group, GroupRole.PANEL, stage.id)
-        # `new_file` focuses the view it makes. Only `toggle` wants that, and
-        # it focuses the panel itself afterwards.
-        was_focused = self._active_view(window)
         stage.surface = self.backend.create(
             window, group, self._title(record.source_name), stage.id
         )
