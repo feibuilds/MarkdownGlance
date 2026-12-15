@@ -376,7 +376,13 @@ class UseCases:
         if live is not None:
             above, below, block = live
             self.backend.update_live(
-                stage.surface, styled(above), styled(below), block.text, block.kind, stage.zoom
+                stage.surface,
+                styled(above),
+                styled(below),
+                block.text,
+                block.kind,
+                stage.zoom,
+                block.language,
             )
             return
         self.backend.update(stage.surface, styled(body_html))

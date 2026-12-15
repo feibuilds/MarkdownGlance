@@ -130,13 +130,28 @@ def block_of(node: ElementNode) -> SelectableBlock:
         # Indentation reaches the tree as no-break spaces, which minihtml keeps
         # and a plain space would not; code is pasted with plain ones.
         text = "".join(pieces).replace(" ", " ")
-        return SelectableBlock(text.rstrip("\n"), False, "pre")
+        return SelectableBlock(text.rstrip("\n"), False, "pre", _coloured_as(node))
     _inline_text(node, pieces)
     text = _SPACES.sub(" ", "".join(pieces))
     item = is_item(node)
     return SelectableBlock(
         _AROUND_BREAK.sub("\n", text).strip(), item, "li" if item else node.tag
     )
+
+
+def _coloured_as(pre: ElementNode) -> str:
+    """The language a code block is coloured as (ADR 0021), or "" if it
+    is shown plain: highlighting off, or a language the editor does not
+    know. Only a coloured block has the spans the highlighter made."""
+    for code in pre.children:
+        if isinstance(code, ElementNode) and code.tag == "code":
+            classes = code.attrs.get("class", "").split()
+            coloured = any(
+                isinstance(child, ElementNode) and child.generated
+                for child in code.children
+            )
+            return classes[0] if classes and coloured else ""
+    return ""
 
 
 def wrap(index: int, html: str) -> str:

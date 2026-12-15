@@ -75,11 +75,26 @@ class SelectionTest(Fixture):
         self.click(1)
         self.assertEqual(self.selected(), [1])
         self.assertTrue(self.usecases.is_live(self.surface_id))
-        _, above, below, text, kind, zoom = self.live()
-        self.assertEqual((text, kind), ("one", "li"))
+        _, above, below, text, kind, zoom, language = self.live()
+        self.assertEqual((text, kind, language), ("one", "li", ""))
         self.assertIn('href="select:0">Title</a>', above)
         self.assertIn('href="select:2">two</a>', below)
         self.assertNotIn("select:1", above + below)
+
+    def test_a_coloured_code_block_hands_its_language_on(self):
+        self.session.last_document = PreviewDocument(
+            1,
+            "<pre>{}</pre>".format(wrap(0, "<code>x = 1</code>")),
+            (),
+            (),
+            (),
+            (),
+            blocks=(SelectableBlock("x = 1", False, "pre", "python"),),
+        )
+        self.usecases.present(self.session, self.session.last_document)
+        self.click(0)
+        _, _, _, text, kind, _, language = self.live()
+        self.assertEqual((text, kind, language), ("x = 1", "pre", "python"))
 
     def test_a_click_on_a_table_selects_and_paints_it(self):
         self.session.last_document = document(("Title", TABLE, "After."))

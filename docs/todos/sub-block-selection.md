@@ -6,7 +6,7 @@
 - **附带发现：** 把 `subl:` 链接放在没有 `on_navigate` 的 phantom 里，ST 会直接运行命令，并传入 `event`，内容是 `button`、`modifier_keys`（含 `primary`）和窗口坐标 `x`/`y`。这样可以去掉 ADR 0030 里按平台读修饰键的 `adapter/modifiers.py`（§3.1）。
 - **逐词链接也可行，但只能两次点击，不能拖。** 正文 0 像素差；100 KB 文档的 layout 中位数为：块 50 ms、逐词 90 ms、逐字 340 ms（§3.2）。
 - **建议：** 先把 ADR 0030 的点击改用 `subl:` event；再做原地文本块原型。实现前要先解决对齐、该块的行内样式丢失、文档中部的滚动跳动和嵌套块拆分这几个问题（§4、§5）。
-- **原型结果（§6）：** 两步都已完成（ADR 0031、ADR 0032，Phil 2026-12-15 看过外观后接受）。README 中部点击后视口不动，块上方内容最多偏移 2px；对齐靠 `margin` 加上半段去掉 `padding-left`。代价是 live 块变成纯文本：粗体、链接色、代码高亮和代码框都会丢，块可能因此多换或少换一行。
+- **原型结果（§6）：** 两步都已完成（ADR 0031、ADR 0032，Phil 2026-12-15 看过外观后接受）。README 中部点击后视口不动，块上方内容最多偏移 2px；对齐靠 `margin` 加上半段去掉 `padding-left`。代价是 live 块变成纯文本：粗体、链接色和代码框都会丢，块可能因此多换或少换一行；代码块之后用 `assign_syntax` 保住了语法颜色。
 - 三个顾问的排序见 §2。
 
 ## 1. Question
@@ -159,8 +159,9 @@ Answers to §5:
   the top of a short document it had moved everything 8 px before that.
   Below the block, a line can wrap one word differently without the inline
   look, so the block can grow or shrink by a line.
-- **Inline styling.** Not attempted: the live block is plain text in the
-  body face. A code block loses its colours and its box; giving it a margin
+- **Inline styling.** Not attempted for prose: the live block is plain
+  text in the body face. A code block keeps its colours (`assign_syntax`,
+  added after the review of the look) and loses its box; giving it a margin
   of its own moved the phantoms with it, and a click on the heading then
   missed, so code stays 1 rem left of its box.
 - **Nested blocks.** `selection.split` closes and reopens the open elements,
@@ -170,9 +171,10 @@ Answers to §5:
   Left, Right and Shift+arrows are the editor's in the text. Find does not
   mark inside the live block. Zoom repaints it.
 
-Still open, for review of the look: whether plain text in place of the
-block is acceptable, `assign_syntax` for code, `add_regions` for links and
-inline code, and the macOS and Windows faces and sizes.
+Phil reviewed the look by hand on 2026-12-15 and accepted plain text in
+place of the block; code then got its colours back with `assign_syntax`.
+Still open: `add_regions` for links and inline code, and the macOS and
+Windows faces and sizes.
 
 Evidence: `select_text` and `select`, 4215 and 4200,
 `/tmp/mdglance-st/evidence/select_text-20261215-180003`,

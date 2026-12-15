@@ -62,6 +62,11 @@ def _text(ctx):
     return view.substr(sublime.Region(0, view.size()))
 
 
+def _syntax(ctx):
+    syntax = _preview(ctx).syntax()
+    return syntax.name if syntax is not None else None
+
+
 def _selection_text(ctx):
     view = _preview(ctx)
     return [view.substr(region) for region in view.sel()]
@@ -310,6 +315,8 @@ def check_code(ctx, snap):
         "the code block is editor text": _selected(ctx) == [CODE] and _live(ctx)
         and _text(ctx) == "\n" + _block(ctx, CODE),
         "in the editor's own font": geometry["settings"]["font_face"] == STATE["defaults"]["font_face"],
+        "in the syntax its fence was coloured with": _syntax(ctx) == "Python"
+        and _preview(ctx).match_selector(2, "source.python"),
     }
 
 
@@ -345,6 +352,7 @@ def check_escape(ctx, snap):
         "and puts the editor's settings back": {
             key: view.settings().get(key) for key in STATE["defaults"]
         } == STATE["defaults"],
+        "and the plain syntax": _syntax(ctx) == "Plain Text",
     }
 
 

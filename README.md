@@ -126,8 +126,8 @@ so a click on a paragraph, a heading, a list item or a code block turns that
 block into editor text, in place and all of it selected. From there it is
 ordinary text: drag across part of it, double-click a word, or extend the
 selection with `Shift` and the arrow keys, and `Ctrl+C` copies what is
-selected. While it is editor text the block is drawn plainly, without bold,
-links or code colours. To copy several blocks, `Shift`+click another to
+selected. While it is editor text the block is drawn plainly, without bold
+or links; code keeps its colours. To copy several blocks, `Shift`+click another to
 select everything in between, or `Ctrl`+click (`Cmd`+click on macOS) to add
 or remove one; a table is always selected whole. `Escape` clears, and
 `Ctrl+A` selects everything. Copied text is as it is shown, without the

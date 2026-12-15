@@ -208,7 +208,7 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    are selected; `Ctrl+C` (`Cmd+C`) and paste into a plain-text file: just
    those words. Double-click a word: it alone is selected. Click the heading,
    then the code block: each becomes editor text in turn, the code in the
-   editor's font. `Shift`+click a later paragraph: back to whole blocks, and
+   editor's font and in the colours it had. `Shift`+click a later paragraph: back to whole blocks, and
    everything between is selected. `Ctrl`+click (`Cmd`+click on macOS) one in
    the middle: it alone drops out. `Ctrl+C` and paste: the text as shown, no
    `**` or link syntax, paragraphs a blank line apart. `Escape` clears;

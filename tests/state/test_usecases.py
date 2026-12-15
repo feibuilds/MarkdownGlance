@@ -210,8 +210,8 @@ class Backend:
     def update(self, handle, html):
         self.updates.append((handle.id, html))
 
-    def update_live(self, handle, above, below, text, kind, zoom):
-        self.live_updates.append((handle.id, above, below, text, kind, zoom))
+    def update_live(self, handle, above, below, text, kind, zoom, language=""):
+        self.live_updates.append((handle.id, above, below, text, kind, zoom, language))
         # A paint as much as any other, for a test that counts them.
         self.updates.append((handle.id, above + below))
 

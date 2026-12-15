@@ -24,6 +24,9 @@ CHROME_SUPPRESSION = {
     "word_wrap": True,
     "rulers": [],
     "draw_white_space": "none",
+    # Editor text appears while a block is selected (ADR 0032), and the
+    # reader's spell checking would underline it.
+    "spell_check": False,
     "is_widget": True,
 }
 
@@ -52,6 +55,8 @@ LIVE_FONT = {"linux": "Ubuntu", "osx": "Helvetica Neue", "windows": "Segoe UI"}
 # `font_size` is in points; minihtml's px are 1/96 inch, except on macOS,
 # where both count the same units.
 POINTS_PER_PX = {"linux": 0.75, "windows": 0.75, "osx": 1.0}
+# The syntax a surface has, and goes back to when no block is live.
+PLAIN_TEXT = "Packages/Text/Plain text.tmLanguage"
 # What laying a block out as editor text sets on the view, to be erased.
 LIVE_SETTINGS = (
     "font_face",
@@ -63,6 +68,16 @@ LIVE_SETTINGS = (
     "drag_text",
     "wrap_width",
 )
+
+
+def _syntax_path(view) -> str:
+    syntax = view.syntax()
+    return syntax.path if syntax is not None else PLAIN_TEXT
+
+
+def _assign(view, path: str) -> None:
+    if _syntax_path(view) != path:
+        view.assign_syntax(path)
 
 
 def _restyle(html: str, rules: str) -> str:
@@ -129,6 +144,7 @@ class PhantomViewBackend:
     def __init__(
         self,
         on_paint: Optional[Callable[[SurfaceHandle, int, float, bool], None]] = None,
+        syntax_for: Optional[Callable[[str], Optional[str]]] = None,
     ):
         self._phantoms: Dict[int, object] = {}
         self._ratios: Dict[int, Dict[str, float]] = {}
@@ -148,6 +164,9 @@ class PhantomViewBackend:
         self._on_paint = on_paint or (
             lambda handle, size, elapsed_ms, skipped: None
         )
+        # The syntax a fence's language was coloured with, for a code block
+        # laid out as editor text; None when there is none to give it.
+        self._syntax_for = syntax_for or (lambda language: None)
 
     def create(self, window, group: int, title: str, session_id: str) -> SurfaceHandle:
         view = window.new_file()
@@ -224,6 +243,7 @@ class PhantomViewBackend:
         text: str,
         kind: str,
         zoom: float,
+        language: str = "",
     ) -> None:
         """Lay one block out as editor text, between the rest of the document
         above and below it (ADR 0032).
@@ -236,7 +256,7 @@ class PhantomViewBackend:
         view = self._view(handle)
         if view is None:
             return
-        key = (above, below, text, kind, zoom)
+        key = (above, below, text, kind, zoom, language)
         state = self._live.get(handle.id)
         if state is not None and state["key"] == key:
             self._on_paint(handle, len(above) + len(below), 0.0, True)
@@ -248,7 +268,13 @@ class PhantomViewBackend:
                 "margin": settings.get("margin", 4),
                 "line": view.line_height(),
                 "excess": 0.0,
+                "syntax": _syntax_path(view),
             }
+        # Code in the syntax it was coloured with, before the font settings:
+        # the syntax's own settings may change the font, and with it the
+        # line height measured below.
+        syntax = self._syntax_for(language) if kind == "pre" and language else None
+        _assign(view, syntax or state["syntax"])
         margin = state["margin"]
         font_rem, line_rem, space_above, space_below = LIVE_LOOK.get(kind, LIVE_LOOK["p"])
         px = root_px(zoom)
@@ -321,6 +347,7 @@ class PhantomViewBackend:
         if state is None:
             return 0.0
         view.run_command("mdglance_set_text", {"text": ""})
+        _assign(view, state["syntax"])
         settings = view.settings()
         for key in LIVE_SETTINGS:
             settings.erase(key)

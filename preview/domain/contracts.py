@@ -214,6 +214,9 @@ class SelectableBlock:
     # What it is, for laying it out as editor text while it is selected
     # (ADR 0032): its tag, `li` for any list item, `table` for a table.
     kind: str = "p"
+    # The language a code block is shown coloured as, which the editor text
+    # takes as its syntax; empty for one shown plain, and for other blocks.
+    language: str = ""
 
 
 @dataclass(frozen=True)

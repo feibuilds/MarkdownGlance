@@ -78,7 +78,10 @@ from MarkdownGlance.preview.presentation.phantom_view import (  # noqa: E402
     PhantomViewBackend,
     command_links,
     scroll_target,
+    PLAIN_TEXT,
 )
+
+PYTHON = "Packages/Python/Python.sublime-syntax"
 from MarkdownGlance.preview.renderer.stylesheet import line_px  # noqa: E402
 
 
@@ -361,6 +364,15 @@ class LiveView(ScrollView):
         self.text = ""
         self.selection = []
         self.commands = []
+        self.syntax_path = PLAIN_TEXT
+        self.assigned = []
+
+    def syntax(self):
+        return types.SimpleNamespace(path=self.syntax_path)
+
+    def assign_syntax(self, path):
+        self.assigned.append(path)
+        self.syntax_path = path
 
     def em_width(self):
         return 8.0
@@ -402,16 +414,36 @@ class LiveBlockTest(unittest.TestCase):
     def setUp(self):
         if not hasattr(SUBLIME, "platform"):
             SUBLIME.platform = lambda: "linux"
-        self.backend = PhantomViewBackend()
+        self.backend = PhantomViewBackend(syntax_for={"python": PYTHON}.get)
         self.view = LiveView(7, top=300.0)
         self.handle = SurfaceHandle("phantom_view", 7, 1)
         self.backend._view = lambda handle: self.view
 
-    def live(self, text="Some text.", kind="p", zoom=1.0):
-        self.backend.update_live(self.handle, self.ABOVE, self.BELOW, text, kind, zoom)
+    def live(self, text="Some text.", kind="p", zoom=1.0, language=""):
+        self.backend.update_live(
+            self.handle, self.ABOVE, self.BELOW, text, kind, zoom, language
+        )
 
     def phantoms(self):
         return self.backend._phantoms[self.handle.id].phantoms
+
+    def test_code_takes_the_syntax_it_was_coloured_with_until_it_is_left(self):
+        self.live("x = 1", "pre", language="python")
+        self.assertEqual(self.view.assigned, [PYTHON])
+        self.backend.update(self.handle, "<p>Whole.</p>")
+        self.assertEqual(self.view.assigned, [PYTHON, PLAIN_TEXT])
+
+    def test_the_next_block_puts_the_plain_syntax_back(self):
+        self.live("x = 1", "pre", language="python")
+        self.live("Prose.", "p")
+        self.assertEqual(self.view.assigned, [PYTHON, PLAIN_TEXT])
+
+    def test_prose_and_code_with_no_known_syntax_stay_plain_text(self):
+        self.live("Prose.", "p")
+        self.live("10 PRINT", "pre", language="basic")
+        self.live("plain", "pre")
+        self.backend.update(self.handle, "<p>Whole.</p>")
+        self.assertEqual(self.view.assigned, [])
 
     def test_the_text_lies_between_the_two_halves(self):
         self.live()

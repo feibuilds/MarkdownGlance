@@ -43,6 +43,7 @@ class PresentationBackend(Protocol):
         text: str,
         kind: str,
         zoom: float,
+        language: str = "",
     ) -> None: ...
 
     def apply_theme(self, handle: SurfaceHandle, theme: ThemeSnapshot) -> None: ...

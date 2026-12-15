@@ -12,6 +12,7 @@ from MarkdownGlance.preview.renderer.selection import (
     split,
     wrap,
 )
+from MarkdownGlance.tests.unit.test_highlight import FakeHighlighter, rendered
 from MarkdownGlance.tests.unit.test_renderer import FakeResolver, bare, request
 
 TARGET = re.compile(r'<a class="mg-t" href="select:(\d+)">(.*?)</a>', re.S)
@@ -195,6 +196,27 @@ class KindTest(unittest.TestCase):
             [promotable(block) for block in rendered.blocks],
             [True] * 6 + [False],
         )
+
+
+class LanguageTest(unittest.TestCase):
+    """A code block shown coloured takes its syntax as editor text, so it
+    says which language it was coloured as (ADR 0032)."""
+
+    CODE = "```python\ndef f():\n    return 1\n```\n\nPara.\n"
+
+    def test_a_coloured_code_block_carries_its_language(self):
+        blocks = rendered(self.CODE, FakeHighlighter()).blocks
+        self.assertEqual([block.language for block in blocks], ["python", ""])
+
+    def test_a_block_shown_plain_has_none(self):
+        # Highlighting off, or a language the editor does not know.
+        self.assertEqual(document(self.CODE).blocks[0].language, "")
+        unknown = rendered(self.CODE, lambda blocks, theme: [None] * len(blocks))
+        self.assertEqual(unknown.blocks[0].language, "")
+
+    def test_a_fence_without_a_language_has_none(self):
+        blocks = rendered("```\nplain\n```\n", FakeHighlighter()).blocks
+        self.assertEqual(blocks[0].language, "")
 
 
 class SplitTest(unittest.TestCase):

@@ -14,6 +14,8 @@ PANEL = "mdglance-highlight"
 HIGHLIGHTER_KEY = "mdglance.highlighter"
 # Only for a source whose syntax could not be read.
 MARKDOWN = "Packages/Markdown/Markdown.sublime-syntax"
+# A surface given a syntax with this scope would be taken for a source.
+MARKDOWN_SCOPE = "text.html.markdown"
 # Blocks, not bytes: a block is rarely more than a few kilobytes, and a cache
 # of this many covers every fence in any document anyone previews at once.
 CACHE_BLOCKS = 512
@@ -44,6 +46,14 @@ class SyntaxHighlighter:
         # The last failure, for the diagnostics: a block that cannot be
         # coloured is shown plain, so the console and this are all there is.
         self.last_error: Optional[Dict[str, object]] = None
+        # The syntax each language was coloured with, by its path, or "" for
+        # none; for a code block laid out as editor text (ADR 0032).
+        self._syntaxes: Dict[str, str] = {}
+
+    def syntax_for(self, language: str) -> Optional[str]:
+        """The syntax a fence naming `language` was coloured with, or None:
+        not seen yet, not known to the editor, or a Markdown one."""
+        return self._syntaxes.get(language) or None
 
     def __call__(
         self, blocks: Sequence[CodeBlock], theme: ThemeSnapshot
@@ -119,12 +129,37 @@ class SyntaxHighlighter:
                     )
                 )
             styles: Dict[str, CodeStyle] = {}
+            for (language, _), (begin, _) in zip(blocks, spans):
+                if language not in self._syntaxes:
+                    self._syntaxes[language] = embedded_syntax(
+                        panel.scope_name(begin), sublime.find_syntax_by_scope
+                    )
             return [
                 _runs(panel, code, begin, end, styles)
                 for (_, code), (begin, end) in zip(blocks, spans)
             ]
         finally:
             window.destroy_output_panel(PANEL)
+
+
+def embedded_syntax(scope: str, find) -> str:
+    """The path of the syntax a fence's code was tokenised with, from the
+    scope of its first character: the first name after the Markdown's own
+    that is a syntax's scope, by `find` (`sublime.find_syntax_by_scope`).
+
+    "" when there is none, and for a Markdown syntax: this package takes
+    a view whose scope is Markdown for a source, and the surface given it
+    would be rendered as one.
+    """
+    for name in scope.split()[1:]:
+        found = find(name)
+        if found:
+            shown = [syntax for syntax in found if not syntax.hidden]
+            syntax = (shown or found)[0]
+            if syntax.scope.startswith(MARKDOWN_SCOPE):
+                return ""
+            return syntax.path
+    return ""
 
 
 def _style(panel, scope: str, styles: Dict[str, CodeStyle]) -> CodeStyle:

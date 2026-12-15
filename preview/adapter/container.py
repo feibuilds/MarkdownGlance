@@ -97,7 +97,7 @@ class Container:
             return
         self.clock = SublimeClock()
         self.executors = OwnedExecutors()
-        self.backend = PhantomViewBackend(self.record_paint)
+        self.backend = PhantomViewBackend(self.record_paint, self.fence_syntax)
         self.layout = LayoutOwner()
         self.settings = SettingsAdapter(self._settings_changed)
         cache = AssetCache()
@@ -409,6 +409,12 @@ class Container:
         )
         del self.recent_renders[:-TIMING_HISTORY]
         return document
+
+    def fence_syntax(self, language: str):
+        """The syntax fences naming `language` are coloured with, for a code
+        block laid out as editor text (ADR 0032); None if there is none."""
+        highlighter = self.highlighter
+        return highlighter.syntax_for(language) if highlighter is not None else None
 
     def record_paint(
         self, handle, size: int, elapsed_ms: float, skipped: bool

@@ -71,16 +71,38 @@ and the keys are Sublime Text's own.
   whole: its copy is tab-separated cells, which its text is not.
 - A source edit that keeps the blocks keeps the block live, with its new
   text; the editor's selection then starts again from all of the text.
+- A code block that is shown coloured keeps its colours: the view takes
+  the syntax its fence was coloured with ([ADR 0021](0021-fenced-code-is-coloured-by-the-editors-syntaxes.md))
+  while the block is live, and Plain Text again after. The highlighter
+  reads that syntax off the scope of the fence's first character in its
+  panel, so it is the one the source's Markdown syntax embeds, and a block
+  carries its language only if it was coloured (`SelectableBlock.language`).
+  A Markdown syntax is never given: this package takes a view whose scope
+  is Markdown for a source. The syntax is assigned before the font is set,
+  since the syntax's own settings may change the font and so the line
+  height.
+- Spell checking is off on a surface, or the reader's `spell_check` would
+  underline the live text.
 
 ## Evidence
 
 Builds 4200 and 4215, Linux, Xvfb, 2026-12-15:
 
-- The new scenario `select_text` passes on both builds (26 checks). It covers
+- The new scenario `select_text` passes on both builds (28 checks). It covers
   the click, a drag across part of a paragraph, Copy, a double click on a
-  word, a source edit, Shift+click back to whole blocks, a code block, the
-  heading, Escape, and a click halfway down the README, with screenshots
+  word, a source edit, Shift+click back to whole blocks, a code block (in
+  Python's syntax, with the preview's colours), the heading, Escape (Plain
+  Text again), and a click halfway down the README, with screenshots
   before and after each step.
+- A live ```` ```markdown ```` fence, which the stock Markdown syntax shows
+  plain, left the preview in Plain Text, opened no view and made no
+  session; a Python fence after it took Python (4215, a one-off scenario).
+- A surface is a scratch view with `is_widget` set. Read in their sources
+  on 2026-12-15, not run: LSP skips such a view (`is_regular_view`,
+  `plugin/documents.py`), and so does SublimeLinter (`is_lintable`,
+  `lint/util.py`). Anaconda skips a scratch view when it lints on an
+  edit, but not when it lints on activation (`listeners/linting.py`), so
+  with its linting on, a live Python block can get its marks.
 - Halfway down the README, a click on a paragraph left the viewport where it
   was. The text above it moved by 2 px and was otherwise pixel for pixel the
   same, the paragraph started where it had been, and the text below it moved
@@ -104,8 +126,8 @@ Builds 4200 and 4215, Linux, Xvfb, 2026-12-15:
   Shift and the arrow keys. Up, Down, Page Up, Page Down, Home and End still
   scroll the preview, as their bindings say.
 - **The live block loses its inline look.** Bold, italics, inline code, link
-  colour and Find's marks are gone while it is live. A code block loses its
-  syntax colours and its box, and its text sits 1 rem left of where it was,
+  colour and Find's marks are gone while it is live. A code block keeps its
+  colours but loses its box, and its text sits 1 rem left of where it was,
   because a margin for it would move the phantoms too. A heading loses its
   rule.
 - Because the inline look is gone, and the text has the right padding to
@@ -114,6 +136,9 @@ Builds 4200 and 4215, Linux, Xvfb, 2026-12-15:
 - The block's font is one face per platform, and the `font_family` setting
   does not reach it yet. The macOS and Windows faces and point sizes have
   not been run.
+- A live code block is in the editor's syntax, outside the Markdown that
+  embeds it in the source, so a colour scheme with rules for
+  `markup.raw` can colour it slightly differently from the preview.
 - Find does not mark matches inside the live block, and Go to Heading,
   scroll sync and zoom go through the whole document as before, untested in
   this state beyond zoom's repaint.
