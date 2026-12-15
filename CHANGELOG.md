@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
 ### Added
 
 - **Select and copy text in the preview.** Click text to select its
@@ -15,7 +17,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   whole blocks up to another one, and `Ctrl`+click (`Cmd`+click on macOS) adds
   or removes one; a table is always selected whole. `Ctrl+C` (`Cmd+C`) copies
   what is shown, without the Markdown; `Ctrl+A` selects everything and
-  `Escape` clears. See
+  `Escape` clears. While a block is editor text it is plain: bold,
+  italics, inline code and link colour come back when you click elsewhere
+  or press `Escape`, and a code block keeps its colours. Its font and line
+  spacing were checked against the preview on Linux and Windows, not yet
+  on macOS. See
   [ADR 0030](docs/adr/0030-the-preview-selects-and-copies-whole-blocks.md) and
   [ADR 0032](docs/adr/0032-a-selected-block-is-laid-out-as-editor-text.md).
 
@@ -715,7 +721,8 @@ First public release.
 - `MarkdownGlance: Copy Diagnostics`, which redacts source text, paths, URLs
   and Mermaid payloads.
 
-[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.11.0...HEAD
+[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.12.0...HEAD
+[0.12.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.8.0...0.9.0
