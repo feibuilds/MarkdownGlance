@@ -469,12 +469,23 @@ class LiveBlockTest(unittest.TestCase):
         settings = self.view.settings()
         self.assertEqual(settings.get("font_face"), "Ubuntu")
         self.assertEqual(settings.get("font_size"), 12.0)
-        # 1.55rem at 16 px is 24.8: the font gives 19, the padding the rest.
-        self.assertEqual(self.view.line_height(), 24)
+        # 1.55rem at 16 px is 24.8, 5.8 over the font's 19. minihtml draws
+        # half of that, and so does the padding.
+        self.assertEqual(self.view.line_height(), 22)
         self.assertFalse(settings.get("copy_with_empty_selection"))
         self.assertFalse(settings.get("drag_text"))
         # A wrap width would narrow the phantoms too.
         self.assertEqual(settings.get("wrap_width"), 0)
+
+    def test_on_windows_the_text_is_in_arial(self):
+        # minihtml's sans-serif there, which the body's fonts come down to.
+        platform = SUBLIME.platform
+        SUBLIME.platform = lambda: "windows"
+        try:
+            self.live()
+        finally:
+            SUBLIME.platform = platform
+        self.assertEqual(self.view.settings().get("font_face"), "Arial")
 
     def test_code_keeps_the_editor_font(self):
         self.view.settings().set("font_face", "Fira Code")
@@ -484,8 +495,8 @@ class LiveBlockTest(unittest.TestCase):
     def test_the_top_padding_takes_up_the_first_line_growing(self):
         self.live()
         above, _ = self.phantoms()
-        # The first line grew from 17 to 24: 19.2 px of padding less 7.
-        self.assertIn("padding-top: 12.2px;", above.content)
+        # The first line grew from 17 to 22: 19.2 px of padding less 5.
+        self.assertIn("padding-top: 14.2px;", above.content)
         self.assertEqual(self.view.moves, [])
 
     def test_what_the_padding_cannot_take_the_viewport_does_and_gives_back(self):

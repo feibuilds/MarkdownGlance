@@ -7,6 +7,7 @@
 - **逐词链接也可行，但只能两次点击，不能拖。** 正文 0 像素差；100 KB 文档的 layout 中位数为：块 50 ms、逐词 90 ms、逐字 340 ms（§3.2）。
 - **建议：** 先把 ADR 0030 的点击改用 `subl:` event；再做原地文本块原型。实现前要先解决对齐、该块的行内样式丢失、文档中部的滚动跳动和嵌套块拆分这几个问题（§4、§5）。
 - **原型结果（§6）：** 两步都已完成（ADR 0031、ADR 0032，Phil 2026-12-15 看过外观后接受）。README 中部点击后视口不动，块上方内容最多偏移 2px；对齐靠 `margin` 加上半段去掉 `padding-left`。代价是 live 块变成纯文本：粗体、链接色和代码框都会丢，块可能因此多换或少换一行；代码块之后用 `assign_syntax` 保住了语法颜色。
+- **Windows（2026-12-15，4215 和 4200，§6）：** 真实鼠标的点击、修饰键、拖选和 Copy 都正常。修了两处：Windows 上的字体是 Arial，不是 Segoe UI；minihtml 只画 CSS 行高比字体自然行高多出部分的一半（Linux 也一样），所以 live 文本的行距从 24 px 改成 22 px，与 preview 一致。macOS 仍未验证。
 - 三个顾问的排序见 §2。
 
 ## 1. Question
@@ -173,8 +174,13 @@ Answers to §5:
 
 Phil reviewed the look by hand on 2026-12-15 and accepted plain text in
 place of the block; code then got its colours back with `assign_syntax`.
-Still open: `add_regions` for links and inline code, and the macOS and
-Windows faces and sizes.
+Windows was run on 2026-12-15, builds 4215 and 4200: clicks, modifiers,
+drag and Copy work with the real mouse. It also showed two things now
+fixed (ADR 0032): the face there is Arial, not Segoe UI, and minihtml
+draws only half of a CSS line height's extra over the font's, on Linux
+too, so the live text's lines were 24 px apart against the preview's 22.
+Still open: `add_regions` for links and inline code, and the macOS face
+and size.
 
 Evidence: `select_text` and `select`, 4215 and 4200,
 `/tmp/mdglance-st/evidence/select_text-20261215-180003`,

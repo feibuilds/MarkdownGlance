@@ -44,8 +44,15 @@ and the keys are Sublime Text's own.
 - The text takes the look of the block from `resources/preview.css`, by
   kind: the body font (`LIVE_FONT`, one face per platform, since a view takes
   one face) or the editor's own font for code, the block's font size, and
-  `line_padding_top`/`_bottom` to make up its line height. The block's
-  margins become the halves' padding where they meet the text.
+  `line_padding_top`/`_bottom` for its line height. The block's margins
+  become the halves' padding where they meet the text.
+- minihtml does not draw a CSS line height as given: it adds only half of
+  what the line height has over the font's own. `1.55rem` at 16 px puts
+  lines 22 px apart, not 25, and 40 px puts them 29.5 apart, on Linux and
+  Windows alike, with or without the link around the text. The padding
+  makes up the same half.
+- On Windows the face is Arial, not Segoe UI: the body's fonts are not
+  installed there, and minihtml's `sans-serif` is Arial.
 - The body's side padding becomes the view's `margin`, so the text starts
   where the block's text started. The halves lose their left padding to
   match, and keep their right padding, because the margin moves only the
@@ -106,9 +113,21 @@ Builds 4200 and 4215, Linux, Xvfb, 2026-12-15:
 - Halfway down the README, a click on a paragraph left the viewport where it
   was. The text above it moved by 2 px and was otherwise pixel for pixel the
   same, the paragraph started where it had been, and the text below it moved
-  down 11 px. Where the 11 px come from is not pinned down: the line height
-  (24 px for 24.8) explains under 2 of them, the spacing below the block the
-  rest, probably.
+  down 11 px. Most of that was the line height: the editor text's lines
+  were 24 px apart and the preview's 22. With the padding halved, the text
+  above moves 1 px and the text below 5 px, which the line height no longer
+  explains.
+- Windows 11, builds 4215 and 4200, in a VM, with the real mouse: a click
+  is heard through its `subl:` link and `event`, whose `x` and `y` are in
+  the window's client area as on Linux; a drag selects part of a paragraph
+  and `Ctrl+C` copies it; `Ctrl`+click carries `ctrl` and `primary`, and
+  `Shift`+click `shift`. Against the preview's own text, the live text's
+  glyphs differed by 549 pixels in Arial, 676 in Microsoft Sans Serif and
+  1386 in Segoe UI, which also sat 4 px low. With half the line height, a
+  paragraph's lines are 21 px apart against the preview's 21.4, a heading's
+  34 against 34 and code's 21 against 21.3. Code is in Python's syntax.
+  Build 4200 opens an Update window on start, which takes the clicks until
+  it is closed.
 - At the top of a document that is too short to scroll, the first try moved
   everything 8 px down. The top padding now takes that up; the heading moves
   by at most 2 px.
@@ -134,8 +153,7 @@ Builds 4200 and 4215, Linux, Xvfb, 2026-12-15:
   run into, a line can hold a word more or less, so the block can grow or
   shrink by a line and move what is below it. Nothing above it moves.
 - The block's font is one face per platform, and the `font_family` setting
-  does not reach it yet. The macOS and Windows faces and point sizes have
-  not been run.
+  does not reach it yet. Windows has been run (above); macOS has not.
 - A live code block is in the editor's syntax, outside the Markdown that
   embeds it in the source, so a colour scheme with rules for
   `markup.raw` can colour it slightly differently from the preview.

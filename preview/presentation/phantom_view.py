@@ -51,7 +51,8 @@ BODY_SIDE_REM = 1.5
 BODY_TOP_REM = 1.2
 # The face body text is drawn in. A view takes one face, not a list, so this
 # is the one a stock system has; minihtml falls back through preview.css.
-LIVE_FONT = {"linux": "Ubuntu", "osx": "Helvetica Neue", "windows": "Segoe UI"}
+# On Windows that is its `sans-serif`, which is Arial, not Segoe UI.
+LIVE_FONT = {"linux": "Ubuntu", "osx": "Helvetica Neue", "windows": "Arial"}
 # `font_size` is in points; minihtml's px are 1/96 inch, except on macOS,
 # where both count the same units.
 POINTS_PER_PX = {"linux": 0.75, "windows": 0.75, "osx": 1.0}
@@ -288,9 +289,11 @@ class PhantomViewBackend:
         settings.set("font_size", font_rem * px * POINTS_PER_PX.get(sublime.platform(), 0.75))
         settings.set("line_padding_top", 0)
         settings.set("line_padding_bottom", 0)
-        spare = max(0.0, line_rem * px - view.line_height())
-        settings.set("line_padding_top", int(spare // 2))
-        settings.set("line_padding_bottom", int(spare - spare // 2))
+        # minihtml adds only half of what a CSS line height has over the
+        # font's own: 1.55rem at 16 px draws lines 22 px apart, not 25.
+        spare = round(max(0.0, line_rem * px - view.line_height()) / 2)
+        settings.set("line_padding_top", spare // 2)
+        settings.set("line_padding_bottom", spare - spare // 2)
         settings.set("margin", margin + indent)
         settings.set("copy_with_empty_selection", False)
         # A press inside the selection starts a new one, not a drag of the text.
