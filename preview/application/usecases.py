@@ -36,16 +36,16 @@ class Gesture:
     KEEP = "keep"
 
 
-def gesture_for(held, primary: str, repeated: bool) -> str:
+def gesture_for(held, repeated: bool) -> str:
     """The gesture a click on a block makes.
 
-    `held` is the modifier keys down at the click, `primary` the one that adds
-    to a selection on this platform (Ctrl, or Cmd on macOS), and `repeated`
-    whether the same block was clicked a moment ago.
+    `held` is the modifier keys down at the click, as Sublime names them in a
+    click's event: `primary` is Ctrl, or Cmd on macOS. `repeated` is whether
+    the same block was clicked a moment ago.
     """
     if "shift" in held:
         return Gesture.EXTEND
-    if primary in held:
+    if "primary" in held:
         return Gesture.TOGGLE
     return Gesture.KEEP if repeated else Gesture.CLICK
 

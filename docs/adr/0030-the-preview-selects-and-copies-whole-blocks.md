@@ -54,11 +54,11 @@ table.
   a double click and keeps the block selected. `Shift`+click selects every
   block from the one clicked before. `Ctrl`+click (`Cmd` on macOS) adds or
   removes a block. `Escape` clears.
-- **Modifiers are read from the system** when the link callback runs, which
-  is on the release, while a modifier that made the click is still held
-  (`adapter/modifiers.py`): `XQueryPointer` on Linux, `CGEventSourceFlagsState`
-  on macOS, `GetAsyncKeyState` on Windows. If that fails, the console says so
-  once and every click is a plain one.
+- **Modifiers come with the click.** Every link on the preview is a `subl:`
+  link to a command that wants Sublime's event, which carries the modifier
+  keys held ([ADR 0031](0031-links-on-a-surface-are-command-links.md)). As
+  first built, this ADR read them from the operating system instead, because
+  a phantom's `on_navigate` callback is given only the href.
 - **Copy and Select All are the editor's own commands, rerouted.**
   `on_text_command` turns `copy` and `select_all` in a preview into
   `mdglance_copy_selection` and `mdglance_select_all`, so the keys, the Edit
@@ -110,12 +110,8 @@ Build 4215, Linux, Xvfb, default dark scheme, 2026-12-15.
 - A real link inside a selected block is copied but not painted selected.
 - A click beside the text cannot clear the selection, because it is not
   heard.
-- Where the system cannot be asked (Sublime Text on a native Wayland display,
-  a missing `libX11`), `Shift` and `Ctrl` clicks act as plain clicks; Copy,
-  Select All and Escape still work.
 - Pictures, diagrams and display formulas cannot be selected; Find does not
   search them either ([ADR 0028](0028-find-in-preview-searches-the-rendered-text.md)).
 - Covered by `tests/unit/test_selection.py`, `tests/state/test_selection.py`
   and the `select` scenario, with real clicks and keys, on builds 4200 and
-  4215 on Linux. The modifier readers for macOS and Windows have not yet been
-  run there.
+  4215 on Linux. They have not yet been run on macOS or Windows.

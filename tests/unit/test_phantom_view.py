@@ -1,14 +1,17 @@
 """The phantom backend, against a stub of the sliver of the Sublime API it uses.
 
 `PhantomSet.update` identifies a phantom by the tuple
-`(region, content, layout, on_navigate)`. A callback built fresh on each
-repaint never compares equal to the one already on screen, so the set erases
-the phantom and adds it back and minihtml lays the whole document out again --
-on a 69 KB document that is ~180 KB of HTML re-parsed for nothing. These tests
-pin the two properties that stop it: one callback per surface, and no call at
-all when the HTML has not changed.
+`(region, content, layout, on_navigate)`, and adds back -- lays out again --
+any phantom whose tuple changed: on a 69 KB document that is ~180 KB of HTML
+re-parsed for nothing. These tests pin what stops it: no callback that could
+differ between paints, and no call at all when the HTML has not changed. And
+every link is a command link, which is how a click reaches the package with
+its modifier keys (ADR 0031).
 """
 
+import html as htmllib
+import json
+import re
 import sys
 import types
 import unittest
@@ -73,6 +76,7 @@ from MarkdownGlance.preview.application.ports import SurfaceHandle  # noqa: E402
 from MarkdownGlance.preview.domain.contracts import ThemeSnapshot  # noqa: E402
 from MarkdownGlance.preview.presentation.phantom_view import (  # noqa: E402
     PhantomViewBackend,
+    command_links,
     scroll_target,
 )
 from MarkdownGlance.preview.renderer.stylesheet import line_px  # noqa: E402
@@ -111,10 +115,7 @@ class View:
 
 class PhantomViewBackendTest(unittest.TestCase):
     def setUp(self):
-        self.links = []
-        self.backend = PhantomViewBackend(
-            lambda handle, href: self.links.append((handle.id, href))
-        )
+        self.backend = PhantomViewBackend()
         self.view = View(7)
         self.handle = SurfaceHandle("phantom_view", 7, 1)
         self.backend._view = lambda handle: self.view
@@ -139,23 +140,24 @@ class PhantomViewBackendTest(unittest.TestCase):
         self.backend.update(self.handle, "<p>one</p>")
         self.assertEqual(self.phantom_set().added, 3)
 
-    def test_the_navigate_callback_is_stable_across_repaints(self):
-        self.backend.update(self.handle, "<p>one</p>")
-        first = self.phantom_set().phantoms[0].on_navigate
-        self.backend.update(self.handle, "<p>two</p>")
-        second = self.phantom_set().phantoms[0].on_navigate
-        self.assertIs(first, second)
+    def test_the_phantom_has_no_navigate_callback(self):
+        # With one, Sublime would hand it the href and not run the command.
+        self.backend.update(self.handle, '<p><a href="#slug">one</a></p>')
+        self.assertIsNone(self.phantom_set().phantoms[0].on_navigate)
 
-    def test_the_callback_still_reaches_the_link_handler_with_its_handle(self):
-        self.backend.update(self.handle, "<p>one</p>")
-        self.phantom_set().phantoms[0].on_navigate("#slug")
-        self.assertEqual(self.links, [(7, "#slug")])
+    def test_every_link_is_painted_as_a_command_link(self):
+        self.backend.update(self.handle, '<p><a href="#slug">one</a></p>')
+        self.assertEqual(
+            self.phantom_set().phantoms[0].content,
+            '<p><a href="subl:mdglance_link {&quot;href&quot;:&quot;#slug&quot;}">one</a></p>',
+        )
+        # What the surface shows is kept as it was given, for the next compare.
+        self.assertEqual(self.backend._html[7], '<p><a href="#slug">one</a></p>')
 
     def test_every_repaint_is_reported_with_its_size_and_cost(self):
         paints = []
         backend = PhantomViewBackend(
-            lambda handle, href: None,
-            lambda handle, size, ms, skipped: paints.append((size, skipped)),
+            lambda handle, size, ms, skipped: paints.append((size, skipped))
         )
         backend._view = lambda handle: self.view
         html = "<p>one</p>"
@@ -170,19 +172,39 @@ class PhantomViewBackendTest(unittest.TestCase):
 
     def test_a_dead_surface_reports_nothing(self):
         paints = []
-        backend = PhantomViewBackend(None, lambda *args: paints.append(args))
+        backend = PhantomViewBackend(lambda *args: paints.append(args))
         backend._view = lambda handle: None
 
         backend.update(self.handle, "<p>one</p>")
 
         self.assertEqual(paints, [])
 
-    def test_closing_a_surface_forgets_its_callback_and_its_html(self):
+    def test_closing_a_surface_forgets_its_html(self):
         self.backend.update(self.handle, "<p>one</p>")
         self.view.close = lambda: None
         self.backend.close(self.handle)
-        self.assertNotIn(self.handle.id, self.backend._navigators)
         self.assertNotIn(self.handle.id, self.backend._html)
+
+
+class CommandLinksTest(unittest.TestCase):
+    def href(self, html):
+        """The command and its arguments, as Sublime reads them back."""
+        url = htmllib.unescape(re.search(r'href="([^"]*)"', html).group(1))
+        command, args = url[len("subl:"):].split(" ", 1)
+        return command, json.loads(args)
+
+    def test_the_href_travels_as_the_commands_argument(self):
+        for href in ("select:12", "#heading-one", "https://example.com/?a=1&b=2",
+                     'subl:mdglance_open_relative {"token": "t", "path": 3}',
+                     'C:\\notes\\a "b".md', "<odd> & 'quoted'"):
+            escaped = htmllib.escape(href, quote=True)
+            painted = command_links('<a class="mg-t" href="{}">x</a>'.format(escaped))
+            self.assertEqual(self.href(painted), ("mdglance_link", {"href": href}))
+            self.assertTrue(painted.startswith('<a class="mg-t" href="subl:'))
+
+    def test_text_that_mentions_href_is_left_alone(self):
+        text = "<p>write href=&quot;x&quot; in code</p>"
+        self.assertEqual(command_links(text), text)
 
 
 class ColourSchemeTest(unittest.TestCase):

@@ -10,9 +10,10 @@ The clicks land at fixed fractions of the window: `select.md`'s first two
 paragraphs are long enough that the points stay inside them at the 1700x1000
 window `drive.sh` makes. Linux only: the probe clicks with xdotool.
 
-Every block click is logged per phase, with the modifiers read from the
-system for it, to `events-<phase>.json`: a phantom takes the press itself, so
-neither `drag_select` nor a mousemap binding can say which keys were held.
+Every link click is logged per phase, with the modifier keys Sublime gave
+the `mdglance_link` command for it, to `events-<phase>.json`: a phantom takes
+the press itself, so neither `drag_select` nor a mousemap binding can say
+which keys were held, and a link's command is told (ADR 0031).
 """
 
 import time
@@ -87,22 +88,18 @@ def _log(kind, **fields):
 
 
 def _instrument(ctx):
-    """Log each block click and the modifiers read for it."""
+    """Log each link click and the modifier keys its event carried."""
     container = _container()
-    held_modifiers = container.held_modifiers
-    handle_link = container.backend._on_link_callback
+    handle_link = container.handle_link
 
-    def logged_held():
-        held = held_modifiers()
-        _log("held", keys=sorted(held))
-        return held
+    def logged_link(handle, href, event=None):
+        keys = (event or {}).get("modifier_keys") or {}
+        _log("link", href=href, has_event=event is not None)
+        if href.startswith("select:"):
+            _log("held", keys=sorted(key for key, down in keys.items() if down))
+        handle_link(handle, href, event)
 
-    def logged_link(handle, href):
-        _log("link", href=href)
-        handle_link(handle, href)
-
-    container.held_modifiers = logged_held
-    container.backend._on_link_callback = logged_link
+    container.handle_link = logged_link
     STATE["t0"] = time.time()
 
 
@@ -162,6 +159,9 @@ def check_click(ctx, snap):
     events = _events(ctx, "click")
     return {
         "one block click, with nothing held": _held(events) == [[]],
+        "the click came through mdglance_link, with an event": [
+            e["has_event"] for e in events if e["kind"] == "link"
+        ] == [True],
         "a click selects alpha": _selected(ctx) == [ALPHA],
         "alpha is painted selected": _marked(ctx) >= 1,
     }
@@ -170,7 +170,7 @@ def check_click(ctx, snap):
 def check_shift(ctx, snap):
     events = _events(ctx, "shift")
     return {
-        "Shift is read at the click": _held(events) == [["shift"]],
+        "Shift comes with the click": _held(events) == [["shift"]],
         "Shift+click extends to bravo": _selected(ctx) == [ALPHA, CJK, BRAVO],
     }
 
@@ -190,7 +190,7 @@ def check_copy(ctx, snap):
 def check_toggle(ctx, snap):
     events = _events(ctx, "toggle")
     return {
-        "Ctrl is read at the click": _held(events) == [["ctrl"]],
+        "Ctrl comes with the click, as primary": _held(events) == [["ctrl", "primary"]],
         "Ctrl+click takes the CJK paragraph out": _selected(ctx) == [ALPHA, BRAVO],
     }
 

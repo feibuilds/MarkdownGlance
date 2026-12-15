@@ -8,6 +8,7 @@ import sublime
 
 from ..application.errors import describe
 from ..application.panel import PanelController
+from ..application.ports import SurfaceHandle
 from ..application.render_pipeline import render
 from ..application.scheduler import GenerationScheduler
 from ..application.session import CloseCause, PreviewSession
@@ -34,7 +35,6 @@ from ..renderer.tables import budgets
 from .clock import SublimeClock
 from .executors import OwnedExecutors
 from .highlighter import SyntaxHighlighter
-from .modifiers import HeldModifiers
 from .settings import SettingsAdapter
 from .source_access import caret_row, read_source, reveal_line
 from .theme import theme_snapshot
@@ -89,9 +89,7 @@ class Container:
         # an issue needs the frames.
         self.last_error = None
         self._theme_callbacks = {}
-        # A block click carries no modifiers, so they are asked of the system;
-        # and the last block clicked, to tell a double click (ADR 0030).
-        self.held_modifiers = HeldModifiers(sublime.platform())
+        # The last block clicked, to tell a double click (ADR 0030).
         self._last_click = None
 
     def build(self) -> None:
@@ -99,7 +97,7 @@ class Container:
             return
         self.clock = SublimeClock()
         self.executors = OwnedExecutors()
-        self.backend = PhantomViewBackend(self.handle_link, self.record_paint)
+        self.backend = PhantomViewBackend(self.record_paint)
         self.layout = LayoutOwner()
         self.settings = SettingsAdapter(self._settings_changed)
         cache = AssetCache()
@@ -467,7 +465,18 @@ class Container:
         if self.panel is not None:
             self.panel.document_closed(session.window_id, session.source_buffer_id)
 
-    def handle_link(self, handle, href: str) -> None:
+    def follow_link(self, view, href: str, event=None) -> None:
+        """A link clicked on a surface, through `mdglance_link` (ADR 0031).
+
+        `event` is Sublime's: the modifier keys held and where the click was.
+        """
+        window = view.window()
+        if window is not None:
+            self.handle_link(
+                SurfaceHandle(self.backend.name, view.id(), window.id()), href, event
+            )
+
+    def handle_link(self, handle, href: str, event=None) -> None:
         window = _window(handle.window_id)
         if window is None or self.usecases is None:
             return
@@ -500,7 +509,7 @@ class Container:
         index = selection.index_of(href)
         if index >= 0:
             self.usecases.select_block(
-                handle.id, index, self._gesture(handle.id, index)
+                handle.id, index, self._gesture(handle.id, index, event)
             )
             return
         if href.startswith("#"):
@@ -509,9 +518,10 @@ class Container:
         if href.startswith(("http://", "https://")):
             sublime.run_command("open_url", {"url": href})
 
-    def _gesture(self, view_id: int, index: int) -> str:
+    def _gesture(self, view_id: int, index: int, event=None) -> str:
         """What a click on block `index` of a preview does, from the keys held
-        at the release and the click before it."""
+        and the click before it."""
+        held = (event or {}).get("modifier_keys") or {}
         now = time.monotonic()
         last, self._last_click = self._last_click, (view_id, index, now)
         repeated = (
@@ -519,8 +529,7 @@ class Container:
             and last[:2] == (view_id, index)
             and now - last[2] < DOUBLE_CLICK_S
         )
-        primary = "super" if sublime.platform() == "osx" else "ctrl"
-        return gesture_for(self.held_modifiers(), primary, repeated)
+        return gesture_for({key for key, down in held.items() if down}, repeated)
 
     def scroll_surface(self, surface_id: int, by: str, forward: bool) -> None:
         """A navigation key pressed in the preview or the panel.

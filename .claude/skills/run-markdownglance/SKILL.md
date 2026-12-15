@@ -242,9 +242,11 @@ nothing.
   2026-12-15: a press on a phantom runs neither `drag_select` (so
   `on_text_command` never sees it) nor a `button1` mousemap binding, with or
   without a modifier, and a press beside the text is not heard at all. A
-  click on a link is delivered to the phantom's `on_navigate` on the release,
-  with the link and nothing else; a drag is delivered for the link it ends
-  on. ADR 0030 reads the modifiers from the system for that reason.
+  click on a link is delivered on the release, and a drag for the link it
+  ends on. The phantom has no `on_navigate`: every link is a `subl:` link to
+  `mdglance_link`, whose event carries the modifier keys and the window
+  position (ADR 0031). To see a click, wrap `container.handle_link`, as the
+  `select` scenario does.
 - **Build 4200 can show an "Update Available" window** although the profile
   sets `update_check` off (an unregistered copy ignores it). It covers the
   editor and every click lands on it; run the scenario again.

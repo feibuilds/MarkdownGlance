@@ -161,6 +161,22 @@ class MdglanceToggleOutlineCommand(sublime_plugin.WindowCommand):
         ) or bool(view and view.match_selector(0, "text.html.markdown"))
 
 
+class MdglanceLinkCommand(sublime_plugin.TextCommand):
+    """A click on a link in a preview or the contents panel.
+
+    Every link on a surface is a `subl:` link to this command (ADR 0031),
+    because a command that wants the event is told which modifier keys were
+    held and where the click was, which a phantom's `on_navigate` is not.
+    """
+
+    def want_event(self):
+        return True
+
+    def run(self, edit, href="", event=None):
+        if container.loaded:
+            container.follow_link(self.view, href, event)
+
+
 class MdglanceOutlineNavigateCommand(sublime_plugin.WindowCommand):
     def run(self, token="", line=-1, event=None):
         if container.loaded:

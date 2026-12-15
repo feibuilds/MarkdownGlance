@@ -1,3 +1,4 @@
+import re
 import time
 from typing import Callable, Dict, Optional, Tuple
 
@@ -6,6 +7,8 @@ import sublime
 from ..application.ports import NavigationCapability, SurfaceHandle
 from ..domain.contracts import ThemeSnapshot
 
+# Every link on a surface runs this command (ADR 0031).
+LINK_COMMAND = "mdglance_link"
 OWNER_KEY = "mdglance.session"
 ROLE_KEY = "mdglance.role"
 CHROME_SUPPRESSION = {
@@ -22,6 +25,39 @@ CHROME_SUPPRESSION = {
     "draw_white_space": "none",
     "is_widget": True,
 }
+
+
+def command_links(html: str) -> str:
+    """Every link in `html` as a `subl:` link to `mdglance_link`.
+
+    A phantom with an `on_navigate` callback hands it the href and nothing
+    else. A phantom without one runs a `subl:` link's command itself, and a
+    command that wants the event is told which modifier keys were held and
+    where the click was (ADR 0031). The href travels as the command's
+    argument, so what a link does is decided where it always was.
+
+    The argument is JSON inside an attribute. The href is attribute-escaped
+    already, so the JSON is written straight from it: a `"` is there as
+    `&quot;` and becomes `\\&quot;`, a backslash is doubled, and `&amp;`,
+    `&lt;` and `&gt;` stay as they are. This runs on every repaint, on the UI
+    thread, over thousands of links, so the hrefs that need neither change
+    are rewritten by a template with no Python call per link: 3 to 5 ms on
+    the 100 KB benchmark, against 15 to 20 ms through `json.dumps`.
+    """
+    return _OTHER_HREF.sub(_PLAIN_LINK, _QUOTED_HREF.sub(_quoted_link, html))
+
+
+def _quoted_link(match) -> str:
+    body = match.group(1).replace("\\", "\\\\").replace("&quot;", "\\&quot;")
+    return _LINK_HEAD + body + _LINK_TAIL
+
+
+_LINK_HEAD = 'href="subl:' + LINK_COMMAND + ' {&quot;href&quot;:&quot;'
+_LINK_TAIL = '&quot;}"'
+_QUOTED_HREF = re.compile(r'href="([^"]*(?:&quot;|\\)[^"]*)"')
+# Every href the first pass did not rewrite.
+_OTHER_HREF = re.compile(r'href="(?!subl:' + LINK_COMMAND + r' )([^"]*)"')
+_PLAIN_LINK = _LINK_HEAD.replace("\\", "\\\\") + r"\1" + _LINK_TAIL
 
 
 def scroll_target(
@@ -46,20 +82,16 @@ class PhantomViewBackend:
 
     def __init__(
         self,
-        on_link: Optional[Callable[[SurfaceHandle, str], None]] = None,
         on_paint: Optional[Callable[[SurfaceHandle, int, float, bool], None]] = None,
     ):
         self._phantoms: Dict[int, object] = {}
         self._ratios: Dict[int, Dict[str, float]] = {}
-        # One navigate callback per surface, held for the life of the surface.
+        # What each surface shows, before its links become command links.
         # `PhantomSet.update` keys a phantom on (region, content, layout,
-        # on_navigate), so a callback built fresh on each repaint never
-        # compares equal: the set erases the phantom and adds it back, and
-        # minihtml lays the whole document out again even when not a byte of
-        # it changed. A stable callback makes an unchanged repaint free.
-        self._navigators: Dict[int, Callable[[str], None]] = {}
+        # on_navigate) and lays it out again when that changes, so a repaint
+        # of the same HTML is skipped here before it costs a minihtml layout.
+        # A phantom has no on_navigate: Sublime runs the link's command.
         self._html: Dict[int, str] = {}
-        self._on_link_callback = on_link or (lambda handle, href: None)
         # Told about every repaint: the surface, the size of the HTML, how long
         # the phantom set took, and whether the paint was skipped as unchanged.
         # This is the only place the cost of a minihtml layout is visible from
@@ -67,9 +99,6 @@ class PhantomViewBackend:
         self._on_paint = on_paint or (
             lambda handle, size, elapsed_ms, skipped: None
         )
-
-    def set_link_handler(self, callback: Callable[[SurfaceHandle, str], None]) -> None:
-        self._on_link_callback = callback
 
     def create(self, window, group: int, title: str, session_id: str) -> SurfaceHandle:
         view = window.new_file()
@@ -131,25 +160,13 @@ class PhantomViewBackend:
         phantom_set.update(
             [
                 sublime.Phantom(
-                    sublime.Region(0),
-                    html,
-                    sublime.LAYOUT_BLOCK,
-                    self._navigator(handle),
+                    sublime.Region(0), command_links(html), sublime.LAYOUT_BLOCK
                 )
             ]
         )
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         self._html[handle.id] = html
         self._on_paint(handle, len(html), elapsed_ms, False)
-
-    def _navigator(self, handle: SurfaceHandle) -> Callable[[str], None]:
-        callback = self._navigators.get(handle.id)
-        if callback is None:
-            def callback(href: str, handle: SurfaceHandle = handle) -> None:
-                self._on_link_callback(handle, href)
-
-            self._navigators[handle.id] = callback
-        return callback
 
     def set_heading_ratios(
         self, handle: SurfaceHandle, ratios: Dict[str, float]
@@ -262,7 +279,6 @@ class PhantomViewBackend:
         view = self._view(handle)
         self._phantoms.pop(handle.id, None)
         self._ratios.pop(handle.id, None)
-        self._navigators.pop(handle.id, None)
         self._html.pop(handle.id, None)
         if view is not None:
             view.settings().erase(OWNER_KEY)

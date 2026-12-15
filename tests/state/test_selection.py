@@ -154,11 +154,13 @@ class SelectionTest(Fixture):
 
 class GestureTest(unittest.TestCase):
     def test_modifiers_choose_the_gesture(self):
-        self.assertEqual(gesture_for(frozenset(), "ctrl", False), Gesture.CLICK)
-        self.assertEqual(gesture_for(frozenset(), "ctrl", True), Gesture.KEEP)
-        self.assertEqual(gesture_for({"shift"}, "ctrl", False), Gesture.EXTEND)
-        self.assertEqual(gesture_for({"shift", "ctrl"}, "ctrl", True), Gesture.EXTEND)
-        self.assertEqual(gesture_for({"ctrl"}, "ctrl", False), Gesture.TOGGLE)
-        # Ctrl+click on macOS is a right click; Cmd adds there.
-        self.assertEqual(gesture_for({"ctrl"}, "super", False), Gesture.CLICK)
-        self.assertEqual(gesture_for({"super"}, "super", False), Gesture.TOGGLE)
+        # The keys as Sublime names them in a click's event: Ctrl on Linux
+        # and Windows, Cmd on macOS, also arrives as `primary`.
+        self.assertEqual(gesture_for(frozenset(), False), Gesture.CLICK)
+        self.assertEqual(gesture_for(frozenset(), True), Gesture.KEEP)
+        self.assertEqual(gesture_for({"shift"}, False), Gesture.EXTEND)
+        self.assertEqual(gesture_for({"shift", "ctrl", "primary"}, True), Gesture.EXTEND)
+        self.assertEqual(gesture_for({"ctrl", "primary"}, False), Gesture.TOGGLE)
+        self.assertEqual(gesture_for({"super", "primary"}, False), Gesture.TOGGLE)
+        # Ctrl on macOS is not `primary`: Ctrl+click is a right click there.
+        self.assertEqual(gesture_for({"ctrl"}, False), Gesture.CLICK)

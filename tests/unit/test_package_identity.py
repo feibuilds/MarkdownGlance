@@ -278,6 +278,7 @@ class PackageIdentityTest(unittest.TestCase):
         for name in (
             "MdglanceNavigateCommand",
             "MdglanceOpenRelativeCommand",
+            "MdglanceLinkCommand",
             "MdglanceOutlineNavigateCommand",
         ):
             run = next(
