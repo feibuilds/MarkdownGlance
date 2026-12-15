@@ -1,5 +1,5 @@
 import os.path
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Optional, Tuple
 
 from ..assets.math import formula_appearance
@@ -362,16 +362,38 @@ class UseCases:
         # After Find: its marks are placed by offsets into the plain body.
         body_html = self._mark_selected(stage, session, body_html)
         self.backend.apply_theme(stage.surface, session.theme)
-        self.backend.update(
-            stage.surface,
-            represent(
-                body_html,
+
+        def styled(html: str) -> str:
+            return represent(
+                html,
                 session.theme,
                 stage.zoom,
                 self.base_css,
                 font_family=session.settings.font_family,
-            ),
-        )
+            )
+
+        live = self._live_block(stage, session, body_html)
+        if live is not None:
+            above, below, block = live
+            self.backend.update_live(
+                stage.surface, styled(above), styled(below), block.text, block.kind, stage.zoom
+            )
+            return
+        self.backend.update(stage.surface, styled(body_html))
+
+    def _live_block(self, stage, session: PreviewSession, body_html: str):
+        """The body either side of the block laid out as editor text, and the
+        block; None when no block is (ADR 0032)."""
+        chosen = self._selection(stage, session)
+        if chosen is None or not chosen.live or len(chosen.blocks) != 1:
+            return None
+        index = next(iter(chosen.blocks))
+        halves = selection.split(body_html, index)
+        if halves is None:
+            # Painted whole after all: Copy must then be the preview's again.
+            stage.selection = replace(chosen, live=False)
+            return None
+        return halves[0], halves[1], session.last_document.blocks[index]
 
     def _mark_found(self, stage, session: PreviewSession, body_html: str) -> str:
         """The body with a Find in preview's matches marked, if one is open.
@@ -526,18 +548,25 @@ class UseCases:
         current = self._selection(stage, session)
         chosen = set(current.blocks) if current is not None else set()
         anchor = current.anchor if current is not None else index
+        # A click on a block alone lays it out as editor text, where a drag
+        # selects characters (ADR 0032); a table is copied whole, as its cells.
+        live = selection.promotable(session.last_document.blocks[index])
         if gesture == Gesture.EXTEND and current is not None:
             low, high = sorted((anchor, index))
             chosen = set(range(low, high + 1))
+            live = False
         elif gesture == Gesture.TOGGLE:
             chosen ^= {index}
             anchor = index
+            live = False
         elif gesture in (Gesture.KEEP, Gesture.EXTEND):
             chosen, anchor = {index}, index
         else:
-            chosen = set() if chosen == {index} else {index}
+            # A second click on the only selected block clears it. A live
+            # block cannot be clicked: its text is the editor's.
+            chosen = set() if chosen == {index} and not live else {index}
             anchor = index
-        self._choose(stage, session, chosen, anchor)
+        self._choose(stage, session, chosen, anchor, live and len(chosen) == 1)
 
     def select_all(self, surface_id: int) -> None:
         stage, session = self._surface_stage(surface_id)
@@ -555,6 +584,13 @@ class UseCases:
         stage, session = self._surface_stage(surface_id)
         return stage is not None and self._selection(stage, session) is not None
 
+    def is_live(self, surface_id: int) -> bool:
+        """Whether a block of this preview is laid out as editor text, where
+        Copy and the rest are the editor's own (ADR 0032)."""
+        stage, session = self._surface_stage(surface_id)
+        chosen = self._selection(stage, session) if stage is not None else None
+        return chosen is not None and chosen.live
+
     def selected_text(self, surface_id: int) -> Tuple[str, int]:
         """What copying puts on the clipboard, and how many blocks it is."""
         stage, session = self._surface_stage(surface_id)
@@ -564,7 +600,9 @@ class UseCases:
         text = selection.copy_text(session.last_document.blocks, chosen.blocks)
         return text, len(chosen.blocks)
 
-    def _choose(self, stage, session: PreviewSession, chosen, anchor: int) -> None:
+    def _choose(
+        self, stage, session: PreviewSession, chosen, anchor: int, live: bool = False
+    ) -> None:
         before = stage.selection
         stage.selection = (
             SelectionState(
@@ -572,6 +610,7 @@ class UseCases:
                 frozenset(chosen),
                 anchor,
                 len(session.last_document.blocks),
+                live,
             )
             if chosen
             else None

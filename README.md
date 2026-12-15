@@ -41,8 +41,8 @@ and [light](docs/screenshots/preview-and-toc-light.png) themes.
 - **Read code in colour**: a fenced block that names its language is
   highlighted with the editor's own syntaxes and colour scheme, the way it
   looks in the source.
-- **Copy from the preview**: click text to select its paragraph, list item,
-  code block or table, and `Ctrl+C` copies it as you see it, without the
+- **Copy from the preview**: click a paragraph and drag across the words you
+  want, or copy the whole block; `Ctrl+C` copies it as you see it, without the
   Markdown.
 - **Add diagrams and formulas** with optional Mermaid and LaTeX math support.
 - **Open in Browser** when you want to see the document as a web page.
@@ -122,15 +122,18 @@ and `Down` move a line, `Page Up` and `Page Down` a screen, and `Home` and
 `Ctrl+K`, `V` in your file gives it back the focus.
 
 **Selecting and copying**: Sublime Text cannot select text inside a preview,
-so the preview selects whole blocks instead — a paragraph, a heading, a list
-item, a code block or a table. Click text to select its block, `Shift`+click
-another to select everything in between, and `Ctrl`+click (`Cmd`+click on
-macOS) to add or remove one. Click the only selected block again, or press
-`Escape`, to clear; `Ctrl+A` selects everything. `Ctrl+C` copies the text as
-it is shown, without the Markdown: blocks a blank line apart, list items one
-per line, code exactly as written, and a table as tab-separated rows that
-paste into a spreadsheet. Links still open when you click them. Dragging does
-not select a range; use `Shift`+click. Pictures, diagrams and display formulas
+so a click on a paragraph, a heading, a list item or a code block turns that
+block into editor text, in place and all of it selected. From there it is
+ordinary text: drag across part of it, double-click a word, or extend the
+selection with `Shift` and the arrow keys, and `Ctrl+C` copies what is
+selected. While it is editor text the block is drawn plainly, without bold,
+links or code colours. To copy several blocks, `Shift`+click another to
+select everything in between, or `Ctrl`+click (`Cmd`+click on macOS) to add
+or remove one; a table is always selected whole. `Escape` clears, and
+`Ctrl+A` selects everything. Copied text is as it is shown, without the
+Markdown: blocks a blank line apart, list items one per line, code exactly
+as written, and a table as tab-separated rows that paste into a spreadsheet.
+Links still open when you click them. Pictures, diagrams and display formulas
 cannot be selected.
 
 A window has one preview, however many Markdown files you have open in it. It

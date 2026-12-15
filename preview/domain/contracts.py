@@ -211,6 +211,9 @@ class SelectableBlock:
     text: str
     # A list item: two of them copy one per line, not a paragraph apart.
     item: bool = False
+    # What it is, for laying it out as editor text while it is selected
+    # (ADR 0032): its tag, `li` for any list item, `table` for a table.
+    kind: str = "p"
 
 
 @dataclass(frozen=True)

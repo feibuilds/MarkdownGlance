@@ -177,6 +177,22 @@ class MdglanceLinkCommand(sublime_plugin.TextCommand):
             container.follow_link(self.view, href, event)
 
 
+class MdglanceSetTextCommand(sublime_plugin.TextCommand):
+    """Internal: the editor text a preview shows while one of its blocks is
+    selected (ADR 0032). The view stays read-only to everyone else."""
+
+    def run(self, edit, text=""):
+        view = self.view
+        view.set_read_only(False)
+        try:
+            view.replace(edit, sublime.Region(0, view.size()), text)
+        finally:
+            view.set_read_only(True)
+
+    def is_visible(self):
+        return False
+
+
 class MdglanceOutlineNavigateCommand(sublime_plugin.WindowCommand):
     def run(self, token="", line=-1, event=None):
         if container.loaded:

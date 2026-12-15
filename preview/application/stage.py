@@ -46,6 +46,9 @@ class SelectionState:
     # Where a Shift-click extends from: the block clicked before it.
     anchor: int
     count: int
+    # The one selected block is laid out as editor text, so that a drag
+    # selects characters in it (ADR 0032).
+    live: bool = False
 
 
 @dataclass

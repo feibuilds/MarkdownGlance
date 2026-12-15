@@ -8,6 +8,8 @@ from MarkdownGlance.preview.renderer.selection import (
     copy_text,
     index_of,
     mark,
+    promotable,
+    split,
     wrap,
 )
 from MarkdownGlance.tests.unit.test_renderer import FakeResolver, bare, request
@@ -101,14 +103,14 @@ class WrappingTest(unittest.TestCase):
         rendered = document("```\ndef f():\n    return  1\n```\n")
         self.assertEqual(len(targets(rendered.body_html)), 1)
         self.assertEqual(
-            rendered.blocks, (SelectableBlock("def f():\n    return  1"),)
+            rendered.blocks, (SelectableBlock("def f():\n    return  1", False, "pre"),)
         )
 
     def test_a_table_is_one_block_that_copies_as_tab_separated_rows(self):
         rendered = document("| A | B |\n| --- | --- |\n| 1 | two words |\n")
         self.assertEqual({index for index, _ in targets(rendered.body_html)}, {0})
         self.assertEqual(
-            rendered.blocks, (SelectableBlock("A\tB\n1\ttwo words"),)
+            rendered.blocks, (SelectableBlock("A\tB\n1\ttwo words", False, "table"),)
         )
 
     def test_a_line_break_copies_as_a_newline(self):
@@ -123,7 +125,7 @@ class WrappingTest(unittest.TestCase):
     def test_task_items_keep_their_box_inside_the_target(self):
         rendered = document("- [x] done\n")
         self.assertIn('select:0"><span class="mg-task-checkbox', rendered.body_html)
-        self.assertEqual(rendered.blocks, (SelectableBlock("done", True),))
+        self.assertEqual(rendered.blocks, (SelectableBlock("done", True, "li"),))
 
     def test_an_inline_formula_copies_as_its_source(self):
         from MarkdownGlance.preview.domain.contracts import RenderSettings
@@ -177,3 +179,65 @@ class MarkAndCopyTest(unittest.TestCase):
         self.assertEqual(index_of("select:12"), 12)
         self.assertEqual(index_of("select:x"), -1)
         self.assertEqual(index_of("https://example.test/select:1"), -1)
+
+
+class KindTest(unittest.TestCase):
+    def test_each_block_knows_what_it_is(self):
+        rendered = document(
+            "# Title\n\n## Sub\n\nPara.\n\n- item\n\n1. first\n\n"
+            "```\ncode\n```\n\n| A |\n| --- |\n| 1 |\n"
+        )
+        self.assertEqual(
+            [block.kind for block in rendered.blocks],
+            ["h1", "h2", "p", "li", "li", "pre", "table"],
+        )
+        self.assertEqual(
+            [promotable(block) for block in rendered.blocks],
+            [True] * 6 + [False],
+        )
+
+
+class SplitTest(unittest.TestCase):
+    """A selected block is cut out of the body, to be laid out as editor
+    text between the two halves (ADR 0032)."""
+
+    def halves(self, markdown, index):
+        return split(document(markdown).body_html, index)
+
+    def test_a_paragraph_goes_with_its_element(self):
+        above, below = self.halves("First.\n\nSecond **bold**.\n\nThird.\n", 1)
+        self.assertEqual(bare(above).strip(), "<p>First.</p>")
+        self.assertEqual(bare(below).strip(), "<p>Third.</p>")
+
+    def test_a_real_link_between_the_targets_goes_too(self):
+        above, below = self.halves("A [site](https://example.test) b.\n\nNext.\n", 0)
+        self.assertNotIn("example.test", above + below)
+        self.assertEqual(bare(below).strip(), "<p>Next.</p>")
+
+    def test_a_list_round_a_middle_item_is_closed_and_opened_again(self):
+        above, below = self.halves("- one\n- two\n- three\n", 1)
+        self.assertTrue(bare(above).replace("\n", "").endswith("<li>one</li></ul>"))
+        self.assertTrue(bare(below).replace("\n", "").startswith("<ul><li>three</li>"))
+
+    def test_an_item_with_a_nested_list_keeps_the_nested_list(self):
+        above, below = self.halves("- outer\n    - inner\n- last\n", 0)
+        flat = bare(below).replace("\n", "")
+        self.assertTrue(flat.startswith("<ul><li><ul><li>inner</li></ul></li>"), flat)
+        self.assertEqual(bare(above).replace("\n", ""), "<ul><li></li></ul>")
+
+    def test_a_quote_left_empty_goes_with_its_paragraph(self):
+        above, below = self.halves("> quoted\n\nAfter.\n", 0)
+        self.assertNotIn("blockquote", above + below)
+
+    def test_a_code_block_goes_with_its_pre(self):
+        above, below = self.halves("Before.\n\n```\nx = 1\n```\n\nAfter.\n", 1)
+        self.assertNotIn("<pre", above + below)
+        self.assertNotIn("x = 1", above + below)
+
+    def test_a_selected_block_is_found_too(self):
+        body = mark(document("One.\n\nTwo.\n").body_html, {1})
+        above, below = split(body, 1)
+        self.assertNotIn("Two.", above + below)
+
+    def test_no_such_block(self):
+        self.assertIsNone(self.halves("One.\n", 4))

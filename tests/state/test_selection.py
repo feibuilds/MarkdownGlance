@@ -21,6 +21,8 @@ from MarkdownGlance.tests.state.test_usecases import (
 )
 
 TEXTS = ("Title", "one", "two", "After.")
+# A table is selected whole and never laid out as editor text (ADR 0032).
+TABLE = "Table"
 
 
 def document(texts=TEXTS, generation=1):
@@ -32,7 +34,12 @@ def document(texts=TEXTS, generation=1):
         (),
         (),
         blocks=tuple(
-            SelectableBlock(text, text in ("one", "two")) for text in texts
+            SelectableBlock(
+                text,
+                text in ("one", "two"),
+                "table" if text == TABLE else "li" if text in ("one", "two") else "p",
+            )
+            for text in texts
         ),
     )
 
@@ -57,17 +64,73 @@ class SelectionTest(Fixture):
     def painted(self):
         return self.backend.updates[-1][1]
 
-    def test_a_click_selects_the_block_and_paints_it(self):
+    def live(self):
+        """The last paint, if it laid a block out as editor text."""
+        last = self.backend.live_updates[-1] if self.backend.live_updates else None
+        if last is None or self.backend.updates[-1][1] != last[1] + last[2]:
+            return None
+        return last
+
+    def test_a_click_lays_the_block_out_as_editor_text(self):
         self.click(1)
         self.assertEqual(self.selected(), [1])
-        self.assertIn('<a class="mg-t mg-sel" href="select:1">one</a>', self.painted())
+        self.assertTrue(self.usecases.is_live(self.surface_id))
+        _, above, below, text, kind, zoom = self.live()
+        self.assertEqual((text, kind), ("one", "li"))
+        self.assertIn('href="select:0">Title</a>', above)
+        self.assertIn('href="select:2">two</a>', below)
+        self.assertNotIn("select:1", above + below)
+
+    def test_a_click_on_a_table_selects_and_paints_it(self):
+        self.session.last_document = document(("Title", TABLE, "After."))
+        self.usecases.present(self.session, self.session.last_document)
+        self.click(1)
+        self.assertEqual(self.selected(), [1])
+        self.assertFalse(self.usecases.is_live(self.surface_id))
+        self.assertIsNone(self.live())
+        self.assertIn('<a class="mg-t mg-sel" href="select:1">Table</a>', self.painted())
         self.assertNotIn('mg-sel" href="select:0"', self.painted())
 
-    def test_a_second_click_on_the_only_selected_block_clears_it(self):
+    def test_a_second_click_on_the_only_selected_table_clears_it(self):
+        self.session.last_document = document(("Title", TABLE, "After."))
+        self.usecases.present(self.session, self.session.last_document)
         self.click(1)
         self.click(1)
         self.assertEqual(self.selected(), [])
         self.assertNotIn("mg-t mg-sel", self.painted())
+
+    def test_shift_or_ctrl_go_back_to_whole_blocks(self):
+        self.click(1)
+        self.click(2, Gesture.EXTEND)
+        self.assertFalse(self.usecases.is_live(self.surface_id))
+        self.assertIsNone(self.live())
+        self.assertIn('mg-sel" href="select:1">one</a>', self.painted())
+        self.click(0)
+        self.click(3, Gesture.TOGGLE)
+        self.assertEqual(self.selected(), [0, 3])
+        self.assertIsNone(self.live())
+
+    def test_clearing_lays_the_whole_preview_out_again(self):
+        self.click(1)
+        self.usecases.clear_selection(self.surface_id)
+        self.assertIsNone(self.live())
+        self.assertIn('href="select:1">one</a>', self.painted())
+
+    def test_a_block_that_cannot_be_split_out_is_painted_whole(self):
+        self.click(1)
+        self.session.last_document = PreviewDocument(
+            2, "<p>no links</p>", (), (), (), (), blocks=document().blocks
+        )
+        self.usecases.present(self.session, self.session.last_document)
+        self.assertEqual(self.selected(), [1])
+        self.assertFalse(self.usecases.is_live(self.surface_id))
+        self.assertIsNone(self.live())
+
+    def test_a_double_click_keeps_the_block_live(self):
+        self.click(1)
+        self.click(1, Gesture.KEEP)
+        self.assertEqual(self.selected(), [1])
+        self.assertTrue(self.usecases.is_live(self.surface_id))
 
     def test_a_click_elsewhere_moves_the_selection(self):
         self.click(1)
@@ -91,11 +154,6 @@ class SelectionTest(Fixture):
         self.assertEqual(self.selected(), [0, 2])
         self.click(0, Gesture.TOGGLE)
         self.assertEqual(self.selected(), [2])
-
-    def test_a_double_click_keeps_the_block(self):
-        self.click(1)
-        self.click(1, Gesture.KEEP)
-        self.assertEqual(self.selected(), [1])
 
     def test_a_click_outside_the_document_does_nothing(self):
         self.click(1)
@@ -125,7 +183,11 @@ class SelectionTest(Fixture):
         self.session.last_document = document(("Title", "one!", "two", "After."), 2)
         self.usecases.present(self.session, self.session.last_document)
         self.assertEqual(self.selected(), [1])
-        self.assertIn('mg-sel" href="select:1">one!</a>', self.painted())
+        self.assertEqual(self.live()[3], "one!")
+        self.click(2, Gesture.EXTEND)
+        self.session.last_document = document(("Title", "one", "two!", "After."), 3)
+        self.usecases.present(self.session, self.session.last_document)
+        self.assertIn('mg-sel" href="select:2">two!</a>', self.painted())
 
     def test_a_render_that_adds_a_block_drops_the_selection(self):
         self.click(1)
@@ -145,7 +207,7 @@ class SelectionTest(Fixture):
     def test_selection_marks_go_on_after_find_marks(self):
         self.window._active = self.backend.sheet_for(self.surface())
         self.usecases.find(self.window, "two")
-        self.click(2)
+        self.click(2, Gesture.TOGGLE)
         self.assertIn(
             '<a class="mg-t mg-sel" href="select:2"><span class="mg-find mg-find-current">two</span></a>',
             self.painted(),

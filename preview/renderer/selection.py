@@ -19,7 +19,7 @@ collapsed the way minihtml collapses it.
 """
 
 import re
-from typing import Iterable, List, Sequence
+from typing import Iterable, List, Optional, Sequence, Tuple
 
 from ..domain.contracts import SelectableBlock
 from .model import ElementNode, Node, TextNode
@@ -40,6 +40,9 @@ INLINE_TAGS = frozenset(
 NOT_IN_A_RUN = frozenset(("a", "img"))
 # Where the copied text of a table is kept, on its generated node.
 COPY_ATTR = "data-copy"
+# The kind of a table's block. A table is selected and copied whole, as its
+# cells; it is never laid out as editor text (ADR 0032).
+TABLE = "table"
 
 _SPACE = re.compile(r"[ \t\r\n]+")
 _SPACES = re.compile(r" {2,}")
@@ -120,17 +123,20 @@ def block_of(node: ElementNode) -> SelectableBlock:
     """What copying `node` puts on the clipboard."""
     copy = node.attrs.get(COPY_ATTR)
     if copy is not None:
-        return SelectableBlock(copy, is_item(node))
+        return SelectableBlock(copy, is_item(node), TABLE)
     pieces: List[str] = []
     if node.tag == "pre":
         _raw_text(node, pieces)
         # Indentation reaches the tree as no-break spaces, which minihtml keeps
         # and a plain space would not; code is pasted with plain ones.
         text = "".join(pieces).replace(" ", " ")
-        return SelectableBlock(text.rstrip("\n"), False)
+        return SelectableBlock(text.rstrip("\n"), False, "pre")
     _inline_text(node, pieces)
     text = _SPACES.sub(" ", "".join(pieces))
-    return SelectableBlock(_AROUND_BREAK.sub("\n", text).strip(), is_item(node))
+    item = is_item(node)
+    return SelectableBlock(
+        _AROUND_BREAK.sub("\n", text).strip(), item, "li" if item else node.tag
+    )
 
 
 def wrap(index: int, html: str) -> str:
@@ -180,3 +186,79 @@ def copy_text(blocks: Sequence[SelectableBlock], selected: Iterable[int]) -> str
         out.append(block.text)
         previous = block
     return "".join(out)
+
+
+# -- A block as editor text (ADR 0032) ---------------------------------------
+
+# Elements with no closing tag, which an open-element stack must not wait for.
+_VOID = frozenset("area base br col hr img input link meta source wbr".split())
+_TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(/?)>")
+
+
+def promotable(block: SelectableBlock) -> bool:
+    """Whether a selected block is laid out as editor text, so that a drag
+    selects characters in it. A table is copied whole, as its cells."""
+    return block.kind != TABLE
+
+
+def split(body_html: str, index: int) -> Optional[Tuple[str, str]]:
+    """The body either side of block `index`, with the block taken out.
+
+    The cut runs from the block's first target to the end of its last, so a
+    real link or an image between them goes too: the editor text shows the
+    block's copy text in their place. An element the cut leaves empty -- the
+    `<p>` round a paragraph, a `<blockquote>` round that -- goes with it; any
+    other element open at the cut is closed at the end of the first half and
+    opened again, with the same attributes, at the start of the second, so
+    that a list or a quote the block sat in still looks like one either side.
+    None when the body has no such block.
+    """
+    opening = re.compile(
+        r'<a class="{}(?: {})?" href="{}{}">'.format(
+            LINK_CLASS, SELECTED_CLASS, re.escape(HREF_PREFIX), index
+        )
+    )
+    first = opening.search(body_html)
+    if first is None:
+        return None
+    last = first
+    for last in opening.finditer(body_html, first.end()):
+        pass
+    end = body_html.find(CLOSING, last.end())
+    if end < 0:
+        return None
+    start, end = first.start(), end + len(CLOSING)
+    stack = _open_elements(body_html, start)
+    while stack:
+        name, open_start, open_end = stack[-1]
+        if body_html[open_end:start].strip():
+            break
+        close = re.compile(r"\s*</{}\s*>".format(name)).match(body_html, end)
+        if close is None:
+            break
+        start, end = open_start, close.end()
+        stack.pop()
+    above = body_html[:start] + "".join(
+        "</{}>".format(name) for name, _, _ in reversed(stack)
+    )
+    below = "".join(body_html[s:e] for _, s, e in stack) + body_html[end:]
+    return above, below
+
+
+def _open_elements(html: str, upto: int) -> List[Tuple[str, int, int]]:
+    """The elements open at `upto`, outermost first: name, and where the
+    opening tag starts and ends."""
+    stack: List[Tuple[str, int, int]] = []
+    for match in _TAG.finditer(html, 0, upto):
+        closing, name, self_closing = match.groups()
+        name = name.lower()
+        if name in _VOID or self_closing:
+            continue
+        if not closing:
+            stack.append((name, match.start(), match.end()))
+            continue
+        for depth in range(len(stack) - 1, -1, -1):
+            if stack[depth][0] == name:
+                del stack[depth:]
+                break
+    return stack

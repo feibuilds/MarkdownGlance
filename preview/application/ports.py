@@ -35,6 +35,16 @@ class PresentationBackend(Protocol):
 
     def update(self, handle: SurfaceHandle, html: str) -> None: ...
 
+    def update_live(
+        self,
+        handle: SurfaceHandle,
+        above: str,
+        below: str,
+        text: str,
+        kind: str,
+        zoom: float,
+    ) -> None: ...
+
     def apply_theme(self, handle: SurfaceHandle, theme: ThemeSnapshot) -> None: ...
 
     def viewport_width(self, handle: SurfaceHandle) -> float: ...

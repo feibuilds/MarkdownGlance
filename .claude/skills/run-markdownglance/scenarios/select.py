@@ -1,14 +1,16 @@
 """Select and copy in the preview, with the real mouse and the real keys.
 
 minihtml has no text selection, so a block's text is a link that looks like
-text (ADR 0030): a click selects the block, Shift extends, Ctrl toggles, a
-second click or Escape clears, a double click keeps the block, and Copy and
-Select All in the preview act on the blocks. Copy in the source must stay
-Sublime Text's own.
+text (ADR 0030): a click selects the block and lays it out as editor text
+(ADR 0032), Shift extends, Ctrl toggles, Escape clears, and Copy and Select
+All in the preview act on the blocks. Copy in the source must stay Sublime
+Text's own. `select_text` covers what happens inside the editor text.
 
-The clicks land at fixed fractions of the window: `select.md`'s first two
+The clicks land at fractions of the window: `select.md`'s first two
 paragraphs are long enough that the points stay inside them at the 1700x1000
-window `drive.sh` makes. Linux only: the probe clicks with xdotool.
+window `drive.sh` makes, and a click that is not heard is tried again a
+little lower or higher, since a block laid out as text moves the rest by a
+line. Linux only: the probe clicks with xdotool.
 
 Every link click is logged per phase, with the modifier keys Sublime gave
 the `mdglance_link` command for it, to `events-<phase>.json`: a phantom takes
@@ -18,13 +20,16 @@ which keys were held, and a link's command is told (ADR 0031).
 
 import time
 
+import sublime
+
 from mdglance_probe import _call, _in_background, input_idle, phase, send, window_frame
 
 FIXTURE = "select.md"
 # Block indices in select.md: the heading is 0.
 ALPHA, CJK, BRAVO, QUOTE, FIRST_ITEM, SECOND_ITEM, CODE = 1, 2, 3, 4, 5, 6, 7
 X = 0.75
-Y_ALPHA, Y_CJK, Y_BRAVO = 0.28, 0.47, 0.60
+# The middle of each paragraph, whichever way the pane width wraps them.
+Y_ALPHA, Y_CJK, Y_BRAVO = 0.28, 0.40, 0.53
 # Inside the preview's left padding, beside the text.
 X_MARGIN = 0.508
 STATE = {"events": []}
@@ -66,20 +71,44 @@ def _point(fx, fy):
     return str(int(x + width * fx)), str(int(y + height * fy))
 
 
-def click(fx, fy, modifiers=(), count=1):
+def click(fx, fy, modifiers=(), count=1, retry=True):
+    phase_name = STATE.get("phase")
+    steps = (0, 0.02, -0.02, 0.04, -0.04) if retry else (0,)
+    STATE["clicking"] = True
+
+    def heard():
+        return any(e["phase"] == phase_name and e["kind"] == "link" for e in STATE["events"])
+
     def work():
-        px, py = _point(fx, fy)
-        _call(["xdotool", "mousemove", "--sync", px, py])
-        time.sleep(0.2)
-        for modifier in modifiers:
-            _call(["xdotool", "keydown", modifier])
-        time.sleep(0.1)
-        _call(["xdotool", "click", "--repeat", str(count), "--delay", "80", "1"])
-        time.sleep(0.1)
-        for modifier in modifiers:
-            _call(["xdotool", "keyup", modifier])
+        try:
+            for step in steps:
+                px, py = _point(fx, fy + step)
+                _call(["xdotool", "mousemove", "--sync", px, py])
+                time.sleep(0.2)
+                for modifier in modifiers:
+                    _call(["xdotool", "keydown", modifier])
+                time.sleep(0.1)
+                _call(["xdotool", "click", "--repeat", str(count), "--delay", "80", "1"])
+                time.sleep(0.1)
+                for modifier in modifiers:
+                    _call(["xdotool", "keyup", modifier])
+                time.sleep(0.9)
+                if heard():
+                    return
+        finally:
+            STATE["clicking"] = False
 
     _in_background(work)
+
+
+def _text(ctx):
+    view = _preview_view(ctx)
+    return view.substr(sublime.Region(0, view.size()))
+
+
+def _live(ctx):
+    chosen = _stage(ctx).selection
+    return chosen is not None and chosen.live
 
 
 def _log(kind, **fields):
@@ -112,7 +141,7 @@ def _settle(seconds):
 
 
 def _idle(ctx, snap):
-    return input_idle() and time.time() >= STATE.get("until", 0)
+    return input_idle() and not STATE.get("clicking") and time.time() >= STATE.get("until", 0)
 
 
 def _act(name, work, settle=1.2):
@@ -136,6 +165,10 @@ def _events(ctx, name):
 def start(ctx):
     ctx.run("close_all")
     ctx.window.set_layout({"cols": [0.0, 1.0], "rows": [0.0, 1.0], "cells": [[0, 0, 1, 1]]})
+    # The same window on both builds: the profiles differ in menu and minimap,
+    # and the blocks the clicks aim at move with them.
+    ctx.window.set_menu_visible(False)
+    ctx.window.set_minimap_visible(False)
     ctx.set_setting("MarkdownGlance.sublime-settings", "enable_toc", False)
     ctx.open_fixture(FIXTURE)
 
@@ -163,7 +196,8 @@ def check_click(ctx, snap):
             e["has_event"] for e in events if e["kind"] == "link"
         ] == [True],
         "a click selects alpha": _selected(ctx) == [ALPHA],
-        "alpha is painted selected": _marked(ctx) >= 1,
+        "alpha is laid out as editor text": _live(ctx)
+        and _text(ctx) == "\n" + ctx.session().last_document.blocks[ALPHA].text,
     }
 
 
@@ -172,6 +206,7 @@ def check_shift(ctx, snap):
     return {
         "Shift comes with the click": _held(events) == [["shift"]],
         "Shift+click extends to bravo": _selected(ctx) == [ALPHA, CJK, BRAVO],
+        "as whole blocks, painted": not _live(ctx) and _text(ctx) == "" and _marked(ctx) >= 3,
     }
 
 
@@ -204,17 +239,26 @@ def check_margin(ctx, snap):
 
 
 def check_double(ctx, snap):
-    _events(ctx, "double")
-    return {"a double click leaves the block selected": _selected(ctx) == [BRAVO]}
+    events = _events(ctx, "double")
+    return {
+        "a double click leaves the block selected": _selected(ctx) == [BRAVO] and _live(ctx),
+        "its second click is the editor's": len([e for e in events if e["kind"] == "link"]) == 1,
+    }
 
 
 def check_again(ctx, snap):
-    _events(ctx, "again")
-    return {"a click on the only selected block clears it": _selected(ctx) == []}
+    events = _events(ctx, "again")
+    return {
+        "a click in the editor text is the editor's": events == [],
+        "so bravo stays selected": _selected(ctx) == [BRAVO] and _live(ctx),
+    }
 
 
 def check_escape(ctx, snap):
-    return {"Escape clears": _selected(ctx) == [] and _marked(ctx) == 0}
+    return {
+        "Escape clears": _selected(ctx) == [] and _marked(ctx) == 0,
+        "and the editor text is gone": _text(ctx) == "",
+    }
 
 
 def check_all(ctx, snap):
@@ -270,9 +314,9 @@ PHASES = [
     phase("shift", _act("shift", lambda ctx: click(X, Y_BRAVO, ["shift"])), _idle, check_shift, timeout=30),
     phase("copy", _act("copy", lambda ctx: send("primary+c")), _idle, check_copy, screenshot=False, timeout=30),
     phase("toggle", _act("toggle", lambda ctx: click(X, Y_CJK, ["ctrl"])), _idle, check_toggle, timeout=30),
-    phase("margin", _act("margin", lambda ctx: click(X_MARGIN, Y_ALPHA)), _idle, check_margin, timeout=30),
-    phase("double", _act("double", lambda ctx: click(X, Y_BRAVO, count=2)), _idle, check_double, timeout=30),
-    phase("again", _act("again", lambda ctx: click(X, Y_BRAVO)), _idle, check_again, screenshot=False, timeout=30),
+    phase("margin", _act("margin", lambda ctx: click(X_MARGIN, Y_ALPHA, retry=False)), _idle, check_margin, timeout=30),
+    phase("double", _act("double", lambda ctx: click(X, Y_BRAVO, count=2, retry=False)), _idle, check_double, timeout=30),
+    phase("again", _act("again", lambda ctx: click(X, Y_BRAVO, retry=False)), _idle, check_again, screenshot=False, timeout=30),
     phase("reselect", _act("reselect", lambda ctx: click(X, Y_ALPHA)), _idle, screenshot=False, timeout=30),
     phase("escape", _act("escape", lambda ctx: send("escape")), _idle, check_escape, timeout=30),
     phase("all", _act("all", lambda ctx: send("primary+a", 0.5, "primary+c")), _idle, check_all, timeout=30),

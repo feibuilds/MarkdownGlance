@@ -350,3 +350,149 @@ class BackendScrollTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiveView(ScrollView):
+    """A view that holds text, with a line height that follows its font
+    settings the way Sublime's does: the font's own height, plus padding."""
+
+    def __init__(self, identifier, top=0.0):
+        super().__init__(identifier, top)
+        self.text = ""
+        self.selection = []
+        self.commands = []
+
+    def em_width(self):
+        return 8.0
+
+    def line_height(self):
+        settings = self._settings
+        size = settings.get("font_size")
+        font = 17 if size is None else round(size / 0.75 * 1.2)
+        return font + settings.get("line_padding_top", 0) + settings.get("line_padding_bottom", 0)
+
+    def run_command(self, name, args=None):
+        self.commands.append((name, args))
+        if name == "mdglance_set_text":
+            self.text = args["text"]
+
+    def size(self):
+        return len(self.text)
+
+    def sel(self):
+        view = self
+
+        class Selection:
+            def clear(self):
+                view.selection = []
+
+            def add(self, region):
+                view.selection.append(region.to_tuple())
+
+        return Selection()
+
+
+class LiveBlockTest(unittest.TestCase):
+    """A selected block laid out as editor text, between two phantoms
+    (ADR 0032)."""
+
+    ABOVE = "<style>body { padding: 1.2rem 1.5rem 2rem; }</style>\n<p>Above.</p>"
+    BELOW = "<style>body { padding: 1.2rem 1.5rem 2rem; }</style>\n<p>Below.</p>"
+
+    def setUp(self):
+        if not hasattr(SUBLIME, "platform"):
+            SUBLIME.platform = lambda: "linux"
+        self.backend = PhantomViewBackend()
+        self.view = LiveView(7, top=300.0)
+        self.handle = SurfaceHandle("phantom_view", 7, 1)
+        self.backend._view = lambda handle: self.view
+
+    def live(self, text="Some text.", kind="p", zoom=1.0):
+        self.backend.update_live(self.handle, self.ABOVE, self.BELOW, text, kind, zoom)
+
+    def phantoms(self):
+        return self.backend._phantoms[self.handle.id].phantoms
+
+    def test_the_text_lies_between_the_two_halves(self):
+        self.live()
+        self.assertEqual(self.view.text, "\nSome text.")
+        self.assertEqual(self.view.selection, [(1, len("\nSome text."))])
+        above, below = self.phantoms()
+        self.assertEqual(above.region.to_tuple(), (0, 0))
+        self.assertEqual(below.region.to_tuple(), (self.view.size(), self.view.size()))
+        self.assertIn("Above.", above.content)
+        self.assertIn("Below.", below.content)
+        self.assertTrue(all(p.on_navigate is None for p in (above, below)))
+
+    def test_the_halves_give_their_left_padding_to_the_margin(self):
+        self.live()
+        above, below = self.phantoms()
+        for phantom in (above, below):
+            self.assertIn("body { padding-left: 0;", phantom.content)
+            self.assertNotIn("padding-right: 0", phantom.content)
+        self.assertEqual(self.view.settings().get("margin"), 4 + 24)
+
+    def test_the_text_takes_the_body_font_and_line_height(self):
+        self.live()
+        settings = self.view.settings()
+        self.assertEqual(settings.get("font_face"), "Ubuntu")
+        self.assertEqual(settings.get("font_size"), 12.0)
+        # 1.55rem at 16 px is 24.8: the font gives 19, the padding the rest.
+        self.assertEqual(self.view.line_height(), 24)
+        self.assertFalse(settings.get("copy_with_empty_selection"))
+        self.assertFalse(settings.get("drag_text"))
+        # A wrap width would narrow the phantoms too.
+        self.assertEqual(settings.get("wrap_width"), 0)
+
+    def test_code_keeps_the_editor_font(self):
+        self.view.settings().set("font_face", "Fira Code")
+        self.live('def hello():\n    return "world"', "pre")
+        self.assertIsNone(self.view.settings().get("font_face"))
+
+    def test_the_top_padding_takes_up_the_first_line_growing(self):
+        self.live()
+        above, _ = self.phantoms()
+        # The first line grew from 17 to 24: 19.2 px of padding less 7.
+        self.assertIn("padding-top: 12.2px;", above.content)
+        self.assertEqual(self.view.moves, [])
+
+    def test_what_the_padding_cannot_take_the_viewport_does_and_gives_back(self):
+        self.live("Title", "h1", zoom=2.0)
+        # At twice the size a heading's line is 70 px, 53 more than the
+        # editor's, and the padding is 38.4: the rest, 14.6, moves the
+        # viewport down, and back on the way out.
+        self.assertEqual(self.view.line_height(), 70)
+        above, _ = self.phantoms()
+        self.assertIn("padding-top: 0.0px;", above.content)
+        self.assertAlmostEqual(self.view.position[1], 314.6)
+        self.backend.update(self.handle, "<p>plain</p>")
+        self.assertAlmostEqual(self.view.position[1], 300.0)
+
+    def test_a_plain_paint_takes_the_text_and_the_settings_away(self):
+        self.view.settings().set("margin", 4)
+        self.live()
+        self.backend.update(self.handle, "<p>plain</p>")
+        self.assertEqual(self.view.text, "")
+        self.assertEqual(len(self.phantoms()), 1)
+        settings = self.view.settings()
+        for key in ("font_face", "font_size", "line_padding_top", "drag_text", "wrap_width"):
+            self.assertIsNone(settings.get(key), key)
+        # The margin set before is erased with the rest: a preview view
+        # never sets one of its own.
+        self.assertIsNone(settings.get("margin"))
+
+    def test_the_same_live_paint_is_laid_out_once(self):
+        self.live()
+        self.live()
+        self.assertEqual(self.backend._phantoms[self.handle.id].added, 2)
+        self.assertEqual(
+            [c for c in self.view.commands if c[0] == "mdglance_set_text"],
+            [("mdglance_set_text", {"text": "\nSome text."})],
+        )
+
+    def test_a_plain_paint_after_live_lays_out_even_the_same_html(self):
+        self.backend.update(self.handle, "<p>plain</p>")
+        self.live()
+        self.backend.update(self.handle, "<p>plain</p>")
+        self.assertEqual(len(self.phantoms()), 1)
+        self.assertIn("plain", self.phantoms()[0].content)

@@ -147,6 +147,7 @@ class Backend:
         self.focused = []
         self.navigations = []
         self.updates = []
+        self.live_updates = []
         self.scrolled_to = {}
         self.viewports = {}
         self.scrolled_back = []
@@ -208,6 +209,11 @@ class Backend:
 
     def update(self, handle, html):
         self.updates.append((handle.id, html))
+
+    def update_live(self, handle, above, below, text, kind, zoom):
+        self.live_updates.append((handle.id, above, below, text, kind, zoom))
+        # A paint as much as any other, for a test that counts them.
+        self.updates.append((handle.id, above + below))
 
     def apply_theme(self, handle, theme):
         self.themes[handle.id] = theme

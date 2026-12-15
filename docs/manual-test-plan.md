@@ -203,18 +203,22 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    macOS as well as Linux. The `auto_open` scenario of the run-markdownglance
    skill runs all but the restart on Linux and macOS.
 22. Select and copy: preview `.claude/skills/run-markdownglance/fixtures/select.md`.
-   Click a paragraph: it takes the editor's selection colour, and nothing in
-   the preview moves or reflows. `Shift`+click a later one: everything between
-   is selected. `Ctrl`+click (`Cmd`+click on macOS) one in the middle: it alone
-   drops out. `Ctrl+C` (`Cmd+C`) and paste into a plain-text file: the text as
-   shown, no `**` or link syntax, paragraphs a blank line apart. Double-click
-   a block: it stays selected; click it once more: it clears. `Escape` clears;
+   Click a paragraph: it becomes plain editor text in place, all of it
+   selected, and nothing above it moves. Drag across a few words: just those
+   are selected; `Ctrl+C` (`Cmd+C`) and paste into a plain-text file: just
+   those words. Double-click a word: it alone is selected. Click the heading,
+   then the code block: each becomes editor text in turn, the code in the
+   editor's font. `Shift`+click a later paragraph: back to whole blocks, and
+   everything between is selected. `Ctrl`+click (`Cmd`+click on macOS) one in
+   the middle: it alone drops out. `Ctrl+C` and paste: the text as shown, no
+   `**` or link syntax, paragraphs a blank line apart. `Escape` clears;
    `Ctrl+A`, `Ctrl+C` copies the whole document, the list a line per item and
    the code block with its indentation. The link in the first paragraph still
-   opens. `Ctrl+C` in the source is still Sublime Text's. On Windows and macOS
-   `Shift` and `Ctrl`/`Cmd` are read from the system, so check those two
-   gestures there by hand. The `select` scenario of the run-markdownglance
-   skill runs this on Linux.
+   opens. Scroll halfway down a long file such as the README and click a
+   paragraph: it stays where it was. `Ctrl+C` in the source is still Sublime
+   Text's. On macOS and Windows, check that the editor text's font and size
+   are close to the preview's. The `select` and `select_text` scenarios of the
+   run-markdownglance skill run this on Linux.
 
 ## Automated prerequisites
 

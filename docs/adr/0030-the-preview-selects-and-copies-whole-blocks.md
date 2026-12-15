@@ -4,7 +4,9 @@ Date: 2026-12-15
 
 ## Status
 
-Accepted.
+Accepted. [ADR 0032](0032-a-selected-block-is-laid-out-as-editor-text.md)
+has a plain click lay the block out as editor text, where part of it can
+be selected; the rest of this record stands.
 
 ## Context
 

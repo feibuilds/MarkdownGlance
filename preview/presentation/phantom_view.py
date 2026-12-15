@@ -6,6 +6,7 @@ import sublime
 
 from ..application.ports import NavigationCapability, SurfaceHandle
 from ..domain.contracts import ThemeSnapshot
+from ..renderer.stylesheet import root_font_px as root_px
 
 # Every link on a surface runs this command (ADR 0031).
 LINK_COMMAND = "mdglance_link"
@@ -25,6 +26,51 @@ CHROME_SUPPRESSION = {
     "draw_white_space": "none",
     "is_widget": True,
 }
+
+# -- A block laid out as editor text (ADR 0032) -------------------------------
+
+# Per kind of block, from resources/preview.css: font size and line height in
+# rem, and the space kept above and below it in rem, its margins and padding.
+LIVE_LOOK = {
+    "p": (1.0, 1.55, 0.0, 0.9),
+    "li": (1.0, 1.55, 0.2, 0.2),
+    "h1": (1.8, 2.2, 0.25, 1.1),
+    "h2": (1.45, 1.8, 1.4, 1.0),
+    "h3": (1.2, 1.5, 1.4, 0.65),
+    "h4": (1.0, 1.3, 1.4, 0.65),
+    "h5": (1.0, 1.3, 1.4, 0.65),
+    "h6": (1.0, 1.3, 1.4, 0.65),
+    "pre": (1.0, 1.45, 1.85, 1.85),
+}
+# The body's side padding, which the editor text gets as its margin, and its
+# top padding, which takes up the first line's change of height.
+BODY_SIDE_REM = 1.5
+BODY_TOP_REM = 1.2
+# The face body text is drawn in. A view takes one face, not a list, so this
+# is the one a stock system has; minihtml falls back through preview.css.
+LIVE_FONT = {"linux": "Ubuntu", "osx": "Helvetica Neue", "windows": "Segoe UI"}
+# `font_size` is in points; minihtml's px are 1/96 inch, except on macOS,
+# where both count the same units.
+POINTS_PER_PX = {"linux": 0.75, "windows": 0.75, "osx": 1.0}
+# What laying a block out as editor text sets on the view, to be erased.
+LIVE_SETTINGS = (
+    "font_face",
+    "font_size",
+    "line_padding_top",
+    "line_padding_bottom",
+    "margin",
+    "copy_with_empty_selection",
+    "drag_text",
+    "wrap_width",
+)
+
+
+def _restyle(html: str, rules: str) -> str:
+    """A half of the document as a phantom beside editor text: no left
+    padding, which is the view's margin now, and `rules` for the sides that
+    meet the text. The margin moves a phantom's left edge only, so the right
+    padding stays (measured, ADR 0032)."""
+    return html.replace("</style>", "body {{ padding-left: 0; {} }}\n</style>".format(rules), 1)
 
 
 def command_links(html: str) -> str:
@@ -92,6 +138,9 @@ class PhantomViewBackend:
         # of the same HTML is skipped here before it costs a minihtml layout.
         # A phantom has no on_navigate: Sublime runs the link's command.
         self._html: Dict[int, str] = {}
+        # A surface showing a block as editor text: what it was painted with,
+        # and the view's margin before (ADR 0032).
+        self._live: Dict[int, Dict[str, object]] = {}
         # Told about every repaint: the surface, the size of the HTML, how long
         # the phantom set took, and whether the paint was skipped as unchanged.
         # This is the only place the cost of a minihtml layout is visible from
@@ -146,16 +195,14 @@ class PhantomViewBackend:
         view = self._view(handle)
         if view is None:
             return
+        shift = self._leave_live(handle, view)
         if self._html.get(handle.id) == html:
             # Nothing changed. Repaints arrive from the viewport poll, from a
             # theme re-read on focus and from every table-of-contents render,
             # and each one would otherwise cost a full minihtml layout.
             self._on_paint(handle, len(html), 0.0, True)
             return
-        phantom_set = self._phantoms.get(handle.id)
-        if phantom_set is None:
-            phantom_set = sublime.PhantomSet(view, "mdglance")
-            self._phantoms[handle.id] = phantom_set
+        phantom_set = self._phantom_set(handle, view)
         started = time.perf_counter()
         phantom_set.update(
             [
@@ -165,8 +212,131 @@ class PhantomViewBackend:
             ]
         )
         elapsed_ms = (time.perf_counter() - started) * 1000.0
+        self._shift(view, shift)
         self._html[handle.id] = html
         self._on_paint(handle, len(html), elapsed_ms, False)
+
+    def update_live(
+        self,
+        handle: SurfaceHandle,
+        above: str,
+        below: str,
+        text: str,
+        kind: str,
+        zoom: float,
+    ) -> None:
+        """Lay one block out as editor text, between the rest of the document
+        above and below it (ADR 0032).
+
+        The buffer becomes an empty first line and then `text`. One block
+        phantom sits under the empty line and one under the text, so the text
+        lies in the document where the block was. A drag in it is Sublime's
+        own selection, at the character, and Copy is Sublime's own copy.
+        """
+        view = self._view(handle)
+        if view is None:
+            return
+        key = (above, below, text, kind, zoom)
+        state = self._live.get(handle.id)
+        if state is not None and state["key"] == key:
+            self._on_paint(handle, len(above) + len(below), 0.0, True)
+            return
+        started = time.perf_counter()
+        settings = view.settings()
+        if state is None:
+            state = self._live[handle.id] = {
+                "margin": settings.get("margin", 4),
+                "line": view.line_height(),
+                "excess": 0.0,
+            }
+        margin = state["margin"]
+        font_rem, line_rem, space_above, space_below = LIVE_LOOK.get(kind, LIVE_LOOK["p"])
+        px = root_px(zoom)
+        # The margin moves the phantoms too, so it can only be the body's own
+        # padding: a code block's text cannot be inset into its box.
+        indent = round(BODY_SIDE_REM * px)
+        if kind == "pre":
+            settings.erase("font_face")
+        else:
+            settings.set("font_face", LIVE_FONT.get(sublime.platform(), "Ubuntu"))
+        settings.set("font_size", font_rem * px * POINTS_PER_PX.get(sublime.platform(), 0.75))
+        settings.set("line_padding_top", 0)
+        settings.set("line_padding_bottom", 0)
+        spare = max(0.0, line_rem * px - view.line_height())
+        settings.set("line_padding_top", int(spare // 2))
+        settings.set("line_padding_bottom", int(spare - spare // 2))
+        settings.set("margin", margin + indent)
+        settings.set("copy_with_empty_selection", False)
+        # A press inside the selection starts a new one, not a drag of the text.
+        settings.set("drag_text", False)
+        # Wrap at the window's edge, not at a column the user's preferences
+        # may set: `wrap_width` narrows the phantoms as well as the text, and
+        # the halves would wrap differently from the document. So the text
+        # runs on into the body's right padding (ADR 0032).
+        settings.set("wrap_width", 0)
+        if state.get("text") != text:
+            view.run_command("mdglance_set_text", {"text": "\n" + text})
+            view.sel().clear()
+            view.sel().add(sublime.Region(1, view.size()))
+        # The empty first line is above everything, and its height is now the
+        # text's. The top padding gives the difference back, so nothing on
+        # screen moves; what it cannot give, the viewport does.
+        grown = view.line_height() - state["line"]
+        top = BODY_TOP_REM * px
+        padding_top = max(0.0, top - grown)
+        excess = grown - (top - padding_top)
+        phantom_set = self._phantom_set(handle, view)
+        phantom_set.update(
+            [
+                sublime.Phantom(
+                    sublime.Region(0),
+                    command_links(
+                        _restyle(
+                            above,
+                            "padding-top: {:.1f}px; padding-bottom: {}rem;".format(
+                                padding_top, space_above
+                            ),
+                        )
+                    ),
+                    sublime.LAYOUT_BLOCK,
+                ),
+                sublime.Phantom(
+                    sublime.Region(view.size()),
+                    command_links(_restyle(below, "padding-top: {}rem;".format(space_below))),
+                    sublime.LAYOUT_BLOCK,
+                ),
+            ]
+        )
+        self._shift(view, excess - state["excess"])
+        state.update(key=key, text=text, excess=excess)
+        self._html.pop(handle.id, None)
+        self._on_paint(
+            handle, len(above) + len(below), (time.perf_counter() - started) * 1000.0, False
+        )
+
+    def _leave_live(self, handle: SurfaceHandle, view) -> float:
+        """Empty the buffer and put the editor's own settings back; how far
+        the viewport has to move for nothing on screen to."""
+        state = self._live.pop(handle.id, None)
+        if state is None:
+            return 0.0
+        view.run_command("mdglance_set_text", {"text": ""})
+        settings = view.settings()
+        for key in LIVE_SETTINGS:
+            settings.erase(key)
+        return -state["excess"]
+
+    def _shift(self, view, by: float) -> None:
+        if by:
+            x, y = view.viewport_position()
+            view.set_viewport_position((x, max(0.0, y + by)), False)
+
+    def _phantom_set(self, handle: SurfaceHandle, view):
+        phantom_set = self._phantoms.get(handle.id)
+        if phantom_set is None:
+            phantom_set = sublime.PhantomSet(view, "mdglance")
+            self._phantoms[handle.id] = phantom_set
+        return phantom_set
 
     def set_heading_ratios(
         self, handle: SurfaceHandle, ratios: Dict[str, float]
@@ -280,6 +450,7 @@ class PhantomViewBackend:
         self._phantoms.pop(handle.id, None)
         self._ratios.pop(handle.id, None)
         self._html.pop(handle.id, None)
+        self._live.pop(handle.id, None)
         if view is not None:
             view.settings().erase(OWNER_KEY)
             view.settings().erase(ROLE_KEY)

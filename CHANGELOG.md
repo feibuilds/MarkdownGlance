@@ -8,14 +8,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- **Select and copy text in the preview.** Sublime Text has no text
-  selection in a preview, so it selects whole blocks: click text to select its
-  paragraph, heading, list item, code block or table; `Shift`+click selects
-  everything up to another block, and `Ctrl`+click (`Cmd`+click on macOS) adds
-  or removes one. `Ctrl+C` (`Cmd+C`) copies what is shown, without the
-  Markdown; `Ctrl+A` selects everything and `Escape` clears. The selection
-  takes the editor's selection colour. See
-  [ADR 0030](docs/adr/0030-the-preview-selects-and-copies-whole-blocks.md).
+- **Select and copy text in the preview.** Click text to select its
+  paragraph, heading, list item or code block: it turns into editor text in
+  place, all of it selected, and from there you drag, double-click or
+  `Shift`+arrow to select part of it, as in any file. `Shift`+click selects
+  whole blocks up to another one, and `Ctrl`+click (`Cmd`+click on macOS) adds
+  or removes one; a table is always selected whole. `Ctrl+C` (`Cmd+C`) copies
+  what is shown, without the Markdown; `Ctrl+A` selects everything and
+  `Escape` clears. See
+  [ADR 0030](docs/adr/0030-the-preview-selects-and-copies-whole-blocks.md) and
+  [ADR 0032](docs/adr/0032-a-selected-block-is-laid-out-as-editor-text.md).
 
 ## [0.11.0] - 2026-12-04
 

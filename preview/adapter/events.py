@@ -207,6 +207,10 @@ class MarkdownGlanceEventListener(sublime_plugin.EventListener):
             return None
         if container.backend.role_of(view) != "preview":
             return None
+        if command_name == "copy" and container.usecases.is_live(view.id()):
+            # A block laid out as editor text: what is selected in it is the
+            # editor's selection, and Copy is the editor's (ADR 0032).
+            return None
         return PREVIEW_TEXT_COMMANDS[command_name]
 
     def on_init(self, views):

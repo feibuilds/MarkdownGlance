@@ -71,7 +71,8 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh panel_navigation # a panel click moves both panes
 .claude/skills/run-markdownglance/drive.sh go_to_heading  # Ctrl+R in the preview: open on the section read, browse, Escape, Enter
 .claude/skills/run-markdownglance/drive.sh find           # Ctrl+F in the preview: marks, Enter/Shift+Enter, wrap, Escape, Find Next (F3, Cmd+G on macOS), source untouched
-.claude/skills/run-markdownglance/drive.sh select         # real clicks: select a block, Shift/Ctrl, double click, Escape, Ctrl+A/Ctrl+C, source copy untouched (Linux only)
+.claude/skills/run-markdownglance/drive.sh select         # real clicks: a block becomes editor text, Shift/Ctrl whole blocks, Escape, Ctrl+A/Ctrl+C, source copy untouched (Linux only)
+.claude/skills/run-markdownglance/drive.sh select_text    # inside the editor text: drag, Copy, double click, source edit, code, heading, a click halfway down the README (Linux only)
 .claude/skills/run-markdownglance/drive.sh zoom_reach     # zoom keys and wheel, real input
 .claude/skills/run-markdownglance/drive.sh keyboard_scroll # arrows, pages, Home/End in a focused preview and panel
 .claude/skills/run-markdownglance/drive.sh svg_render      # local SVG, badge and WebP, needs network and resvg
@@ -247,6 +248,20 @@ nothing.
   `mdglance_link`, whose event carries the modifier keys and the window
   position (ADR 0031). To see a click, wrap `container.handle_link`, as the
   `select` scenario does.
+- **A click only lands on a block's glyphs.** The gap between two blocks,
+  the space right of a short line and a code block's empty box are not
+  heard, and where a block sits depends on the pane's width, which the
+  profile remembers from the last run. Aim at the middle of a long paragraph
+  and, when nothing is heard, try a little lower and higher, as `select` and
+  `select_text` do. Points in the live text come from the view itself:
+  `view.layout_to_window(view.text_to_layout(point))` plus the screen offset
+  that the first click's event gives.
+- **`window_frame()` takes the first wide visible window**, which after
+  `close_all` and a new file is not always the editor's. Work from the view's
+  own coordinates once a click's event has given the offset.
+- **A changed file makes `close_all` ask to save it**, in a modal dialog that
+  takes every later click while the screenshot still shows the editor. A
+  scenario that edits a fixture marks the view scratch.
 - **Build 4200 can show an "Update Available" window** although the profile
   sets `update_check` off (an unregistered copy ignores it). It covers the
   editor and every click lands on it; run the scenario again.
