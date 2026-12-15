@@ -28,6 +28,7 @@ import unicodedata
 from typing import List, Optional, Sequence, Tuple
 
 from .model import ElementNode, Node, TextNode
+from .selection import COPY_ATTR
 
 NBSP = "\u00a0"
 COLUMN_GAP = 2
@@ -460,7 +461,14 @@ def _table_node(table: ElementNode, latin: int, cjk: int) -> ElementNode:
             nodes[-1].attrs["class"] += " md-table-row-end"
         children.extend(nodes)
     classes = "md-table md-table-cjk" if wide else "md-table"
-    return ElementNode("div", {"class": classes}, children, generated=True)
+    # A table is selected whole and copies as the cells it was written with,
+    # a row a line and a tab between cells, which pastes into a spreadsheet.
+    copy = "\n".join(
+        "\t".join(_cell_text(cell) for cell in cells) for _, cells in rows
+    )
+    return ElementNode(
+        "div", {"class": classes, COPY_ATTR: copy}, children, generated=True
+    )
 
 
 def replace_tables(nodes: List[Node], latin: int, cjk: int) -> None:

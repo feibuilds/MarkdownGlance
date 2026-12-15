@@ -59,6 +59,7 @@ def _snapshot(view, syntax: str) -> ThemeSnapshot:
         accent,
         _scheme(view),
         syntax,
+        style.get("selection", ""),
     )
 
 

@@ -15,7 +15,7 @@ them was being measured at.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, Optional, Tuple
+from typing import Dict, FrozenSet, Optional, Tuple
 
 from ..domain.contracts import PreviewMode
 from .ports import SurfaceHandle
@@ -30,6 +30,22 @@ class FindState:
     current: int = 0
     # `find.Matches` for the body last painted, so a step does not search again.
     matches: object = None
+
+
+@dataclass(frozen=True)
+class SelectionState:
+    """Blocks selected in the preview, by the index their links carry.
+
+    `count` is how many blocks the document had when they were chosen: an
+    index means the same block only while the count holds, so a render that
+    adds or takes one away drops the selection.
+    """
+
+    session_id: str
+    blocks: FrozenSet[int]
+    # Where a Shift-click extends from: the block clicked before it.
+    anchor: int
+    count: int
 
 
 @dataclass
@@ -50,6 +66,8 @@ class PreviewStage:
     find: Optional["FindState"] = None
     # The last thing looked for, to fill the panel with next time.
     last_query: str = ""
+    # Blocks selected by clicking the preview; None when there are none.
+    selection: Optional[SelectionState] = None
 
     def is_showing(self, session_id: str) -> bool:
         return self.showing is not None and self.showing == session_id

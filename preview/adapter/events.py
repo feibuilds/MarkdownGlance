@@ -30,6 +30,12 @@ CLOSE_COMMANDS = frozenset(
 LAYOUT_COMMANDS = frozenset(
     ("set_layout", "new_pane", "close_pane", "move_to_group", "clone_file")
 )
+# The editor's text commands a preview answers with its own (ADR 0030): Copy
+# and Select All have nothing to work on in its empty buffer.
+PREVIEW_TEXT_COMMANDS = {
+    "copy": ("mdglance_copy_selection", {}),
+    "select_all": ("mdglance_select_all", {}),
+}
 
 
 def _ui(callback):
@@ -188,7 +194,20 @@ class MarkdownGlanceEventListener(sublime_plugin.EventListener):
             )
         if key == "mdglance.markdown_source":
             return context_result(markdown_source(view), operator, operand)
+        if key == "mdglance.preview_selection":
+            return context_result(
+                bool(view is not None and container.usecases.has_selection(view.id())),
+                operator,
+                operand,
+            )
         return None
+
+    def on_text_command(self, view, command_name, args):
+        if command_name not in PREVIEW_TEXT_COMMANDS or not container.loaded:
+            return None
+        if container.backend.role_of(view) != "preview":
+            return None
+        return PREVIEW_TEXT_COMMANDS[command_name]
 
     def on_init(self, views):
         """The views Sublime restored before the plugin API was ready.

@@ -70,6 +70,9 @@ class ThemeSnapshot:
     accent: str = "#4f8cc9"
     scheme: Tuple[Tuple[str, str], ...] = ()
     syntax: str = ""
+    # The editor's selection colour, which text selected in the preview takes.
+    # Empty when the scheme gives none.
+    selection: str = ""
 
 
 @dataclass(frozen=True)
@@ -202,6 +205,15 @@ AssetResult = Union[Ready, Pending, Failed]
 
 
 @dataclass(frozen=True)
+class SelectableBlock:
+    """A block a click in the preview selects, and the text it copies as."""
+
+    text: str
+    # A list item: two of them copy one per line, not a paragraph apart.
+    item: bool = False
+
+
+@dataclass(frozen=True)
 class PreviewDocument:
     generation: int
     body_html: str
@@ -213,3 +225,5 @@ class PreviewDocument:
     # Fenced code carries colours from the theme it was rendered under, so a
     # new theme needs a render, not just a repaint.
     highlighted: bool = False
+    # Every block a click can select, by the index its links carry (ADR 0030).
+    blocks: Tuple[SelectableBlock, ...] = ()

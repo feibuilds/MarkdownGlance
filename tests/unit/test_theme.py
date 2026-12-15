@@ -124,6 +124,12 @@ class ThemeSnapshotTest(unittest.TestCase):
 
         self.assertEqual(theme.accent, "#4078f2")
 
+    def test_the_selection_colour_comes_from_the_view_style(self):
+        # Text selected in the preview takes it (ADR 0030); a scheme that
+        # names none leaves it empty for the stylesheet's fallback.
+        self.assertEqual(theme_snapshot(View({"selection": "#59667380"})).selection, "#59667380")
+        self.assertEqual(theme_snapshot(View({})).selection, "")
+
     def test_the_markdown_syntax_travels_with_the_palette(self):
         # Fenced code is tokenised by the source's own Markdown syntax, which
         # is MarkdownEditing's rather than the default one when it is installed.

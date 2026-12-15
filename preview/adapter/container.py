@@ -12,7 +12,7 @@ from ..application.render_pipeline import render
 from ..application.scheduler import GenerationScheduler
 from ..application.session import CloseCause, PreviewSession
 from ..application.session_manager import SessionManager
-from ..application.usecases import UseCases
+from ..application.usecases import UseCases, gesture_for
 from ..assets import (
     AssetCache,
     AssetResolver,
@@ -26,6 +26,7 @@ from ..domain.paths import HOST
 from ..presentation import window_record
 from ..presentation.layout import LayoutOwner
 from ..presentation.phantom_view import OWNER_KEY, PhantomViewBackend
+from ..renderer import selection
 from ..renderer.errors import ERROR_NOTE, LIBRARIES_NOTE
 from ..renderer.markdown_engine import library_failure
 from ..renderer.stylesheet import line_px, root_font_px
@@ -33,6 +34,7 @@ from ..renderer.tables import budgets
 from .clock import SublimeClock
 from .executors import OwnedExecutors
 from .highlighter import SyntaxHighlighter
+from .modifiers import HeldModifiers
 from .settings import SettingsAdapter
 from .source_access import caret_row, read_source, reveal_line
 from .theme import theme_snapshot
@@ -43,6 +45,10 @@ VIEWPORT_POLL_MS = 500
 
 # How many of each timing to keep for `mdglance_copy_diagnostics`.
 TIMING_HISTORY = 20
+
+# Two clicks on one block this close together are a double click, which keeps
+# it selected rather than taking it away again.
+DOUBLE_CLICK_S = 0.5
 
 
 def _window(window_id: int):
@@ -83,6 +89,10 @@ class Container:
         # an issue needs the frames.
         self.last_error = None
         self._theme_callbacks = {}
+        # A block click carries no modifiers, so they are asked of the system;
+        # and the last block clicked, to tell a double click (ADR 0030).
+        self.held_modifiers = HeldModifiers(sublime.platform())
+        self._last_click = None
 
     def build(self) -> None:
         if self.loaded:
@@ -487,11 +497,30 @@ class Container:
                     window, args.get("token", ""), args.get("path", -1)
                 )
             return
+        index = selection.index_of(href)
+        if index >= 0:
+            self.usecases.select_block(
+                handle.id, index, self._gesture(handle.id, index)
+            )
+            return
         if href.startswith("#"):
             self.usecases.navigate_for_surface(handle.id, href[1:])
             return
         if href.startswith(("http://", "https://")):
             sublime.run_command("open_url", {"url": href})
+
+    def _gesture(self, view_id: int, index: int) -> str:
+        """What a click on block `index` of a preview does, from the keys held
+        at the release and the click before it."""
+        now = time.monotonic()
+        last, self._last_click = self._last_click, (view_id, index, now)
+        repeated = (
+            last is not None
+            and last[:2] == (view_id, index)
+            and now - last[2] < DOUBLE_CLICK_S
+        )
+        primary = "super" if sublime.platform() == "osx" else "ctrl"
+        return gesture_for(self.held_modifiers(), primary, repeated)
 
     def scroll_surface(self, surface_id: int, by: str, forward: bool) -> None:
         """A navigation key pressed in the preview or the panel.

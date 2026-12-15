@@ -405,3 +405,16 @@ span.math-inline img {
     color: var(--background);
     background-color: var(--yellowish);
 }
+
+/* Select and copy. Each block's text is a link a click can be heard through
+   (ADR 0030), so it must look exactly like the text it wraps. The selected
+   ones take the editor's selection colour, set by the stylesheet. */
+a.mg-t {
+    color: var(--foreground);
+    text-decoration: none;
+}
+
+blockquote a.mg-t,
+.md-table-caption a.mg-t {
+    color: var(--preview-muted);
+}

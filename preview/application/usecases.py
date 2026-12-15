@@ -13,13 +13,41 @@ from ..domain.contracts import (
     ThemeSnapshot,
 )
 from ..domain.paths import HOST
+from ..renderer import selection
 from ..renderer.errors import ERROR_NOTE, error_card
 from ..renderer.find import anchors_of, locate, status
 from ..renderer.stylesheet import represent
 from ..renderer.toc import heading_labels, reading_heading
 from .ports import GroupRole
 from .session import CloseCause, PreviewSession, SessionState
-from .stage import FindState
+from .stage import FindState, SelectionState
+
+
+class Gesture:
+    """What a click on a block in the preview does to the selection."""
+
+    # Select the block alone; a second click on it alone takes it away.
+    CLICK = "click"
+    # Shift: every block from the one clicked before to this one.
+    EXTEND = "extend"
+    # Ctrl, Cmd on macOS: add the block, or take it out.
+    TOGGLE = "toggle"
+    # The second click of a double click: the block stays selected.
+    KEEP = "keep"
+
+
+def gesture_for(held, primary: str, repeated: bool) -> str:
+    """The gesture a click on a block makes.
+
+    `held` is the modifier keys down at the click, `primary` the one that adds
+    to a selection on this platform (Ctrl, or Cmd on macOS), and `repeated`
+    whether the same block was clicked a moment ago.
+    """
+    if "shift" in held:
+        return Gesture.EXTEND
+    if primary in held:
+        return Gesture.TOGGLE
+    return Gesture.KEEP if repeated else Gesture.CLICK
 
 
 def _has_asset(document: Optional[PreviewDocument], kind: AssetKind) -> bool:
@@ -208,6 +236,8 @@ class UseCases:
         stage.showing = session.id
         if stage.find is not None and stage.find.session_id != session.id:
             stage.find = None
+        if stage.selection is not None and stage.selection.session_id != session.id:
+            stage.selection = None
         if stage.surface is None or not self.backend.is_alive(stage.surface):
             return
         self.backend.set_title(
@@ -329,6 +359,8 @@ class UseCases:
         if stage.surface is None:
             return
         body_html = self._mark_found(stage, session, body_html)
+        # After Find: its marks are placed by offsets into the plain body.
+        body_html = self._mark_selected(stage, session, body_html)
         self.backend.apply_theme(stage.surface, session.theme)
         self.backend.update(
             stage.surface,
@@ -448,6 +480,104 @@ class UseCases:
         if span > 0 and top + 0.1 * span <= ratio <= bottom - 0.2 * span:
             return
         self.backend.scroll_to_ratio(stage.surface, max(0.0, ratio - 0.3 * span))
+
+    # -- Select and copy (ADR 0030) ----------------------------------------
+
+    def _selection(self, stage, session: PreviewSession) -> Optional[SelectionState]:
+        """The stage's selection, while it still means the document on it."""
+        chosen = stage.selection
+        document = session.last_document
+        if (
+            chosen is None
+            or chosen.session_id != session.id
+            or document is None
+            or len(document.blocks) != chosen.count
+        ):
+            return None
+        return chosen
+
+    def _mark_selected(self, stage, session: PreviewSession, body_html: str) -> str:
+        chosen = self._selection(stage, session)
+        if chosen is None:
+            stage.selection = None
+            return body_html
+        return selection.mark(body_html, chosen.blocks)
+
+    def _surface_stage(self, surface_id: int):
+        """The stage a preview surface belongs to, and the document on it."""
+        stage = self.manager.stage_for_surface(surface_id)
+        if stage is None or not stage.showing:
+            return None, None
+        session = self.manager.get(stage.showing)
+        if session is None or session.last_document is None:
+            return None, None
+        return stage, session
+
+    def select_block(
+        self, surface_id: int, index: int, gesture: str = Gesture.CLICK
+    ) -> None:
+        """A block's text was clicked."""
+        stage, session = self._surface_stage(surface_id)
+        if stage is None:
+            return
+        count = len(session.last_document.blocks)
+        if not 0 <= index < count:
+            return
+        current = self._selection(stage, session)
+        chosen = set(current.blocks) if current is not None else set()
+        anchor = current.anchor if current is not None else index
+        if gesture == Gesture.EXTEND and current is not None:
+            low, high = sorted((anchor, index))
+            chosen = set(range(low, high + 1))
+        elif gesture == Gesture.TOGGLE:
+            chosen ^= {index}
+            anchor = index
+        elif gesture in (Gesture.KEEP, Gesture.EXTEND):
+            chosen, anchor = {index}, index
+        else:
+            chosen = set() if chosen == {index} else {index}
+            anchor = index
+        self._choose(stage, session, chosen, anchor)
+
+    def select_all(self, surface_id: int) -> None:
+        stage, session = self._surface_stage(surface_id)
+        if stage is None:
+            return
+        count = len(session.last_document.blocks)
+        self._choose(stage, session, set(range(count)), 0)
+
+    def clear_selection(self, surface_id: int) -> None:
+        stage, session = self._surface_stage(surface_id)
+        if stage is not None and stage.selection is not None:
+            self._choose(stage, session, set(), 0)
+
+    def has_selection(self, surface_id: int) -> bool:
+        stage, session = self._surface_stage(surface_id)
+        return stage is not None and self._selection(stage, session) is not None
+
+    def selected_text(self, surface_id: int) -> Tuple[str, int]:
+        """What copying puts on the clipboard, and how many blocks it is."""
+        stage, session = self._surface_stage(surface_id)
+        chosen = self._selection(stage, session) if stage is not None else None
+        if chosen is None:
+            return "", 0
+        text = selection.copy_text(session.last_document.blocks, chosen.blocks)
+        return text, len(chosen.blocks)
+
+    def _choose(self, stage, session: PreviewSession, chosen, anchor: int) -> None:
+        before = stage.selection
+        stage.selection = (
+            SelectionState(
+                session.id,
+                frozenset(chosen),
+                anchor,
+                len(session.last_document.blocks),
+            )
+            if chosen
+            else None
+        )
+        if stage.selection != before:
+            self.represent(session)
 
     def _showing_stage(self, session: PreviewSession):
         """The stage this document is on, or None while it is not on one.

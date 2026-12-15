@@ -14,6 +14,7 @@ from MarkdownGlance.preview.domain.contracts import (
     RenderSettings,
     ThemeSnapshot,
 )
+from MarkdownGlance.tests.unit.test_renderer import bare
 
 BASE_PATH = os.path.realpath(os.path.abspath(os.sep + "mdglance"))
 ROW = re.compile(r'<div class="(md-table-row[^"]*)">(.*?)</div>')
@@ -67,7 +68,9 @@ def request(markdown, settings=None, viewport_width=0.0):
 
 
 def body(markdown, settings=None, viewport_width=0.0):
-    return render(request(markdown, settings, viewport_width), FakeResolver()).body_html
+    return bare(
+        render(request(markdown, settings, viewport_width), FakeResolver()).body_html
+    )
 
 
 def rows(markdown, settings=None, viewport_width=0.0):

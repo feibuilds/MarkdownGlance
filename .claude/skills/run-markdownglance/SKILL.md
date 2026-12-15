@@ -71,6 +71,7 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh panel_navigation # a panel click moves both panes
 .claude/skills/run-markdownglance/drive.sh go_to_heading  # Ctrl+R in the preview: open on the section read, browse, Escape, Enter
 .claude/skills/run-markdownglance/drive.sh find           # Ctrl+F in the preview: marks, Enter/Shift+Enter, wrap, Escape, Find Next (F3, Cmd+G on macOS), source untouched
+.claude/skills/run-markdownglance/drive.sh select         # real clicks: select a block, Shift/Ctrl, double click, Escape, Ctrl+A/Ctrl+C, source copy untouched (Linux only)
 .claude/skills/run-markdownglance/drive.sh zoom_reach     # zoom keys and wheel, real input
 .claude/skills/run-markdownglance/drive.sh keyboard_scroll # arrows, pages, Home/End in a focused preview and panel
 .claude/skills/run-markdownglance/drive.sh svg_render      # local SVG, badge and WebP, needs network and resvg
@@ -236,6 +237,17 @@ nothing.
   few pixels either side -- the hot spot is narrow, and a press that misses
   lands on the minimap, where a drag scrolls the file and looks like nothing
   happened.
+
+- **A click on the preview reaches only the phantom.** Measured on 4215,
+  2026-12-15: a press on a phantom runs neither `drag_select` (so
+  `on_text_command` never sees it) nor a `button1` mousemap binding, with or
+  without a modifier, and a press beside the text is not heard at all. A
+  click on a link is delivered to the phantom's `on_navigate` on the release,
+  with the link and nothing else; a drag is delivered for the link it ends
+  on. ADR 0030 reads the modifiers from the system for that reason.
+- **Build 4200 can show an "Update Available" window** although the profile
+  sets `update_check` off (an unregistered copy ignores it). It covers the
+  editor and every click lands on it; run the scenario again.
 
 ## Troubleshooting
 

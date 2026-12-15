@@ -1,6 +1,7 @@
 import base64
 import json
 import os.path
+import re
 import unittest
 
 from MarkdownGlance.preview.application.render_pipeline import render
@@ -37,6 +38,15 @@ class FakeResolver:
 
     def resolve(self, keys, session_id):
         return {key: self.result for key in keys}
+
+
+TARGET = re.compile(r'<a class="mg-t" href="select:\d+">(.*?)</a>', re.S)
+
+
+def bare(html):
+    """The body without the links that make each block's text selectable
+    (ADR 0030), for a test about the markup around them."""
+    return TARGET.sub(r"\1", html)
 
 
 def request(markdown, zoom=1.0, settings=None, token="opaque-token", theme=None):
@@ -102,7 +112,7 @@ Unicode: 中文 café 😀
         # preview.css hides the bullet of `li.task-list-item` only; a plain
         # item in the same list keeps it.
         markdown = "- [ ] open\n- [x] done\n- [X] also done\n- plain\n"
-        body = render(request(markdown), FakeResolver()).body_html
+        body = bare(render(request(markdown), FakeResolver()).body_html)
 
         self.assertIn(
             '<li class="task-list-item"><span class="mg-task-checkbox"></span>'
@@ -177,6 +187,12 @@ Unicode: 中文 café 😀
             self.assertGreater(html.index(override), html.index(base_css))
         default = represent("<p>x</p>", ThemeSnapshot(), 1.0, base_css)
         self.assertEqual(default.count("font-family"), 1)
+
+    def test_selected_text_takes_the_editors_selection_colour(self):
+        styled = represent("<p>x</p>", ThemeSnapshot(selection="#59667380"), 1.0, "")
+        self.assertIn("a.mg-sel { background-color: #59667380; }", styled)
+        fallback = represent("<p>x</p>", ThemeSnapshot(), 1.0, "")
+        self.assertIn("a.mg-sel { background-color: color(var(--accent)", fallback)
 
     def test_the_fallback_fonts_are_the_stylesheets_own(self):
         path = os.path.join(
@@ -319,10 +335,11 @@ class MathTest(unittest.TestCase):
 
     def test_math_off_shows_the_formula_as_its_source(self):
         html = render(request(self.INLINE + "\n" + self.DISPLAY), FakeResolver())
-        self.assertIn('<code class="math">$a^2 + b^2 = c^2$</code>', html.body_html)
+        body = bare(html.body_html)
+        self.assertIn('<code class="math">$a^2 + b^2 = c^2$</code>', body)
         self.assertIn(
             '<pre><code class="math">\\int_0^1 x\\,dx<br />= \\frac{1}{2}</code></pre>',
-            html.body_html,
+            body,
         )
         self.assertEqual(html.asset_dependencies, ())
         # arithmatex's own delimiters never reach the preview.
@@ -346,7 +363,7 @@ class MathTest(unittest.TestCase):
         # A display block spans lines; the URL carries it as one.
         self.assertIn("dx%20%3D%20%5Cfrac", display.asset_keys[0].locator)
         pending = {key: Pending() for key in inline.asset_keys}
-        inline_html = serialise(inline, pending, request("x")).body_html
+        inline_html = bare(serialise(inline, pending, request("x")).body_html)
         self.assertIn('<p>Inline <span class="math-inline">', inline_html)
         self.assertIn('<span class="mdglance-asset-placeholder-inline">', inline_html)
         self.assertNotIn("<div", inline_html)
@@ -413,7 +430,7 @@ class MathTest(unittest.TestCase):
     def test_math_in_code_is_not_math(self):
         html = render(request("`$x$` and\n\n```\n$y$\n```\n"), FakeResolver())
         self.assertIn("<code>$x$</code>", html.body_html)
-        self.assertIn("<pre><code>$y$</code></pre>", html.body_html)
+        self.assertIn("<pre><code>$y$</code></pre>", bare(html.body_html))
         self.assertNotIn('class="math"', html.body_html)
 
     def test_prices_are_not_math(self):
@@ -466,7 +483,7 @@ class DialectTest(unittest.TestCase):
     """
 
     def body(self, markdown):
-        return render(request(markdown), FakeResolver()).body_html
+        return bare(render(request(markdown), FakeResolver()).body_html)
 
     def test_two_column_nested_list_nests(self):
         html = self.body("- a\n  - b\n- c\n")

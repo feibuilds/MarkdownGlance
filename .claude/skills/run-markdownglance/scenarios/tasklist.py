@@ -6,10 +6,14 @@ shows its box in place of the bullet, and a numbered one keeps its number, is
 judged from the screenshots.
 """
 
+import re
+
 from mdglance_probe import phase
 
 LIGHT_SCHEME = "Breakers.sublime-color-scheme"
 UNCHECKED = '<span class="mg-task-checkbox"></span>'
+# The links that make each block's text selectable (ADR 0030).
+TARGET = re.compile(r'<a class="mg-t[^"]*" href="select:\d+">(.*?)</a>', re.S)
 
 
 def start(ctx):
@@ -21,7 +25,7 @@ def rendered(ctx, snap):
 
 
 def check(ctx, snap):
-    body = snap["body_html"]
+    body = TARGET.sub(r"\1", snap["body_html"])
     return {
         "seven bulleted task items": body.count('<li class="task-list-item">') == 7,
         "six checked boxes": body.count("mg-task-checkbox-checked") == 6,

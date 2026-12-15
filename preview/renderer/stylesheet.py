@@ -13,6 +13,11 @@ body { padding: 0.7rem 0.8rem; }
 """
 
 
+# Text selected in the preview takes the editor's selection colour, which the
+# scheme's palette does not carry as a variable; this is for a scheme that
+# names none.
+SELECTION_FALLBACK = "color(var(--accent) alpha(0.35))"
+
 # `body { line-height }` in `resources/preview.css`.
 BODY_LINE_REM = 1.55
 # `body { font-family }` there, kept behind a `font_family` setting so that a
@@ -58,7 +63,8 @@ def stylesheet(
     html {{ font-size: {}px; }}
 body {{ background-color: {}; color: {}; }}
 a {{ color: {}; }}
-{}{}{}
+{}{}a.mg-sel {{ background-color: {}; }}
+{}
 </style>""".format(
         root_font_px(zoom),
         escape(theme.background),
@@ -66,6 +72,7 @@ a {{ color: {}; }}
         escape(theme.accent),
         base_css,
         font,
+        escape(theme.selection) if theme.selection else SELECTION_FALLBACK,
         PANEL_CSS if panel else "",
     )
 

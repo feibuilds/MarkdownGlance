@@ -202,6 +202,19 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    and `hot_exit` on: one preview comes back, not two. Check on Windows and
    macOS as well as Linux. The `auto_open` scenario of the run-markdownglance
    skill runs all but the restart on Linux and macOS.
+22. Select and copy: preview `.claude/skills/run-markdownglance/fixtures/select.md`.
+   Click a paragraph: it takes the editor's selection colour, and nothing in
+   the preview moves or reflows. `Shift`+click a later one: everything between
+   is selected. `Ctrl`+click (`Cmd`+click on macOS) one in the middle: it alone
+   drops out. `Ctrl+C` (`Cmd+C`) and paste into a plain-text file: the text as
+   shown, no `**` or link syntax, paragraphs a blank line apart. Double-click
+   a block: it stays selected; click it once more: it clears. `Escape` clears;
+   `Ctrl+A`, `Ctrl+C` copies the whole document, the list a line per item and
+   the code block with its indentation. The link in the first paragraph still
+   opens. `Ctrl+C` in the source is still Sublime Text's. On Windows and macOS
+   `Shift` and `Ctrl`/`Cmd` are read from the system, so check those two
+   gestures there by hand. The `select` scenario of the run-markdownglance
+   skill runs this on Linux.
 
 ## Automated prerequisites
 

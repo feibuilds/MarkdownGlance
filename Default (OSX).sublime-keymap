@@ -446,5 +446,18 @@
                 "operand": true
             }
         ]
+    },
+    {
+        "keys": [
+            "escape"
+        ],
+        "command": "mdglance_clear_selection",
+        "context": [
+            {
+                "key": "mdglance.preview_selection",
+                "operator": "equal",
+                "operand": true
+            }
+        ]
     }
 ]

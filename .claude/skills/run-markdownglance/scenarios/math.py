@@ -6,9 +6,13 @@ diagnostics and check nothing of a formula is in them; turn math off and see
 the formulas read as source.
 """
 
+import re
+
 from mdglance_probe import phase
 
 LIGHT_SCHEME = "Breakers.sublime-color-scheme"
+# The links that make each block's text selectable (ADR 0030).
+TARGET = re.compile(r'<a class="mg-t[^"]*" href="select:\d+">(.*?)</a>', re.S)
 FORMULA_TOKENS = ("a^2", "frac", "int_0", "alpha", "codecogs.com/png")
 
 
@@ -96,7 +100,8 @@ def check_off(ctx, snap):
     return {
         "four formulas as code": snap["code_math"] == 4,
         "no assets": not snap["assets"],
-        "display block is pre": '<pre><code class="math">' in snap["body_html"],
+        "display block is pre": '<pre><code class="math">'
+        in TARGET.sub(r"\1", snap["body_html"]),
     }
 
 

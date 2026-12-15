@@ -1,0 +1,164 @@
+"""Select and copy in the preview: what a click does to the selection.
+
+The clicks arrive as `select_block` calls, the way the container hands on a
+block link from the phantom; the paint is read off the fake backend.
+"""
+
+import os.path
+import unittest
+
+from MarkdownGlance.preview.application.usecases import Gesture, gesture_for
+from MarkdownGlance.preview.domain.contracts import (
+    PreviewDocument,
+    SelectableBlock,
+)
+from MarkdownGlance.preview.renderer.selection import wrap
+from MarkdownGlance.tests.state.test_usecases import (
+    BASE,
+    Fixture,
+    Snapshot,
+    View,
+)
+
+TEXTS = ("Title", "one", "two", "After.")
+
+
+def document(texts=TEXTS, generation=1):
+    return PreviewDocument(
+        generation,
+        "".join("<p>{}</p>".format(wrap(index, text)) for index, text in enumerate(texts)),
+        (),
+        (),
+        (),
+        (),
+        blocks=tuple(
+            SelectableBlock(text, text in ("one", "two")) for text in texts
+        ),
+    )
+
+
+class SelectionTest(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.usecases.source_snapshot = lambda session, generation: Snapshot("")
+        self.usecases.open_side_by_side(self.window)
+        self.session = self.manager.for_source(1, 10)
+        self.session.last_document = document()
+        self.usecases.present(self.session, self.session.last_document)
+        self.surface_id = self.surface().id
+
+    def click(self, index, gesture=Gesture.CLICK):
+        self.usecases.select_block(self.surface_id, index, gesture)
+
+    def selected(self):
+        chosen = self.stage().selection
+        return sorted(chosen.blocks) if chosen is not None else []
+
+    def painted(self):
+        return self.backend.updates[-1][1]
+
+    def test_a_click_selects_the_block_and_paints_it(self):
+        self.click(1)
+        self.assertEqual(self.selected(), [1])
+        self.assertIn('<a class="mg-t mg-sel" href="select:1">one</a>', self.painted())
+        self.assertNotIn('mg-sel" href="select:0"', self.painted())
+
+    def test_a_second_click_on_the_only_selected_block_clears_it(self):
+        self.click(1)
+        self.click(1)
+        self.assertEqual(self.selected(), [])
+        self.assertNotIn("mg-t mg-sel", self.painted())
+
+    def test_a_click_elsewhere_moves_the_selection(self):
+        self.click(1)
+        self.click(3)
+        self.assertEqual(self.selected(), [3])
+
+    def test_shift_extends_from_the_block_clicked_before(self):
+        self.click(2)
+        self.click(0, Gesture.EXTEND)
+        self.assertEqual(self.selected(), [0, 1, 2])
+        self.click(3, Gesture.EXTEND)
+        self.assertEqual(self.selected(), [2, 3])
+
+    def test_shift_with_nothing_selected_selects_the_block(self):
+        self.click(2, Gesture.EXTEND)
+        self.assertEqual(self.selected(), [2])
+
+    def test_toggle_adds_and_takes_away(self):
+        self.click(0)
+        self.click(2, Gesture.TOGGLE)
+        self.assertEqual(self.selected(), [0, 2])
+        self.click(0, Gesture.TOGGLE)
+        self.assertEqual(self.selected(), [2])
+
+    def test_a_double_click_keeps_the_block(self):
+        self.click(1)
+        self.click(1, Gesture.KEEP)
+        self.assertEqual(self.selected(), [1])
+
+    def test_a_click_outside_the_document_does_nothing(self):
+        self.click(1)
+        painted = len(self.backend.updates)
+        self.click(9)
+        self.assertEqual(self.selected(), [1])
+        self.assertEqual(len(self.backend.updates), painted)
+
+    def test_copy_text_is_the_selected_blocks(self):
+        self.click(0)
+        self.click(2, Gesture.EXTEND)
+        self.assertEqual(
+            self.usecases.selected_text(self.surface_id), ("Title\n\none\ntwo", 3)
+        )
+
+    def test_select_all_and_clear(self):
+        self.usecases.select_all(self.surface_id)
+        self.assertEqual(self.selected(), [0, 1, 2, 3])
+        self.assertTrue(self.usecases.has_selection(self.surface_id))
+        self.usecases.clear_selection(self.surface_id)
+        self.assertEqual(self.selected(), [])
+        self.assertFalse(self.usecases.has_selection(self.surface_id))
+        self.assertEqual(self.usecases.selected_text(self.surface_id), ("", 0))
+
+    def test_a_render_with_the_same_blocks_keeps_the_selection(self):
+        self.click(1)
+        self.session.last_document = document(("Title", "one!", "two", "After."), 2)
+        self.usecases.present(self.session, self.session.last_document)
+        self.assertEqual(self.selected(), [1])
+        self.assertIn('mg-sel" href="select:1">one!</a>', self.painted())
+
+    def test_a_render_that_adds_a_block_drops_the_selection(self):
+        self.click(1)
+        self.session.last_document = document(TEXTS + ("New.",), 2)
+        self.usecases.present(self.session, self.session.last_document)
+        self.assertEqual(self.selected(), [])
+        self.assertNotIn("mg-t mg-sel", self.painted())
+
+    def test_another_document_on_the_stage_drops_the_selection(self):
+        self.click(1)
+        second = View(20, name="second.md", filename=os.path.join(BASE, "second.md"))
+        second._window = self.window
+        self.window._active = second.sheet()
+        self.usecases.open_side_by_side(self.window, second)
+        self.assertIsNone(self.stage().selection)
+
+    def test_selection_marks_go_on_after_find_marks(self):
+        self.window._active = self.backend.sheet_for(self.surface())
+        self.usecases.find(self.window, "two")
+        self.click(2)
+        self.assertIn(
+            '<a class="mg-t mg-sel" href="select:2"><span class="mg-find mg-find-current">two</span></a>',
+            self.painted(),
+        )
+
+
+class GestureTest(unittest.TestCase):
+    def test_modifiers_choose_the_gesture(self):
+        self.assertEqual(gesture_for(frozenset(), "ctrl", False), Gesture.CLICK)
+        self.assertEqual(gesture_for(frozenset(), "ctrl", True), Gesture.KEEP)
+        self.assertEqual(gesture_for({"shift"}, "ctrl", False), Gesture.EXTEND)
+        self.assertEqual(gesture_for({"shift", "ctrl"}, "ctrl", True), Gesture.EXTEND)
+        self.assertEqual(gesture_for({"ctrl"}, "ctrl", False), Gesture.TOGGLE)
+        # Ctrl+click on macOS is a right click; Cmd adds there.
+        self.assertEqual(gesture_for({"ctrl"}, "super", False), Gesture.CLICK)
+        self.assertEqual(gesture_for({"super"}, "super", False), Gesture.TOGGLE)

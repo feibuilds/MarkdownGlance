@@ -1,7 +1,7 @@
 import json
 import re
 from html import escape
-from typing import Dict, List, Sequence, Set
+from typing import Dict, List, Optional, Sequence, Set
 from urllib.parse import urlsplit
 
 from ..domain.contracts import (
@@ -14,11 +14,13 @@ from ..domain.contracts import (
     PreviewDocument,
     Ready,
     RenderRequest,
+    SelectableBlock,
     is_local_mermaid,
 )
 from ..assets.math import SCALE as MATH_SCALE
 from .errors import asset_placeholder
 from .model import ElementNode, Node, StructuredDoc, TextNode
+from .selection import block_of, has_text, is_inline, is_unit, runnable, wrap
 
 # minihtml collapses runs of plain whitespace; a run of U+00A0 survives.
 NBSP = "\u00a0"
@@ -174,66 +176,131 @@ def _serialise_image(
     )
 
 
-def _serialise_node(
-    node: Node,
-    results: Dict[AssetKey, AssetResult],
-    heading_slugs: Set[str],
-    links: Sequence[str],
-    request: RenderRequest,
-    privacy_seen: Set[AssetKind],
-    in_pre: bool = False,
-) -> str:
-    if isinstance(node, TextNode):
-        return _pre_text(node.text) if in_pre else escape(node.text, quote=True)
-    if node.tag in DROP_CONTENT_TAGS:
-        return ""
-    if node.tag == "img":
-        return _serialise_image(node, results, privacy_seen)
-    if node.tag == "input" and node.attrs.get("type") == "checkbox":
-        checked = "checked" in node.attrs
-        checkbox_class = " mg-task-checkbox-checked" if checked else ""
-        mark = "✓" if checked else ""
-        return '<span class="mg-task-checkbox{}">{}</span>'.format(
-            checkbox_class, mark
-        )
-    body = "".join(
-        _serialise_node(
-            child,
-            results,
-            heading_slugs,
-            links,
-            request,
-            privacy_seen,
-            in_pre or node.tag == "pre",
-        )
-        for child in node.children
-    )
-    if node.tag in RAISED_TAGS:
-        # minihtml has no <sup> or <sub>, but it can shrink a span and move it
-        # off the baseline, which is what the two classes in preview.css do.
-        return '<span class="{}">{}</span>'.format(node.tag, body)
-    if node.tag not in ALLOWED_TAGS:
-        return body
+class _Serialiser:
+    """One document's body, and the blocks a click in it can select.
 
-    attrs: List[str] = []
-    class_value = _class_value(node.attrs.get("class", ""))
-    if class_value:
-        attrs.append('class="{}"'.format(_attr(class_value)))
-    if node.generated and node.attrs.get("style"):
-        # Only a node the renderer made carries a style -- a highlighted run
-        # of code -- and the renderer wrote the value; the document's own
-        # `style` attributes never get this far.
-        attrs.append('style="{}"'.format(_attr(node.attrs["style"])))
-    if node.tag in ("h1", "h2", "h3", "h4", "h5", "h6") and node.generated:
-        attrs.append('id="{}"'.format(_attr(node.attrs.get("id", ""))))
-    if node.tag == "a":
-        attrs.append(
-            _href(node.attrs.get("href", ""), heading_slugs, links, request).strip()
+    Inside a block, each run of text and inline markup is wrapped in a link
+    carrying the block's index (`selection.py`, ADR 0030). The index is given
+    when the block's first run is, so a block with no text -- a picture, a
+    list of links -- takes none, and the indices follow document order.
+    """
+
+    def __init__(
+        self,
+        results: Dict[AssetKey, AssetResult],
+        heading_slugs: Set[str],
+        links: Sequence[str],
+        request: RenderRequest,
+    ):
+        self.results = results
+        self.heading_slugs = heading_slugs
+        self.links = links
+        self.request = request
+        self.privacy_seen: Set[AssetKind] = set()
+        self.blocks: List[SelectableBlock] = []
+        # The block whose runs are being wrapped, and its index once it has one.
+        self._block: Optional[ElementNode] = None
+        self._index: Optional[int] = None
+        # Inside a code block or a table, which is selected whole.
+        self._unit = False
+        # Inside a run or a real link: nothing in here is wrapped again.
+        self._bare = False
+
+    def node(self, node: Node, in_pre: bool = False) -> str:
+        if isinstance(node, TextNode):
+            return _pre_text(node.text) if in_pre else escape(node.text, quote=True)
+        if node.tag in DROP_CONTENT_TAGS:
+            return ""
+        if node.tag == "img":
+            return _serialise_image(node, self.results, self.privacy_seen)
+        if node.tag == "input" and node.attrs.get("type") == "checkbox":
+            checked = "checked" in node.attrs
+            checkbox_class = " mg-task-checkbox-checked" if checked else ""
+            mark = "✓" if checked else ""
+            return '<span class="mg-task-checkbox{}">{}</span>'.format(
+                checkbox_class, mark
+            )
+        body = self._children(node, in_pre or node.tag == "pre")
+        if node.tag in RAISED_TAGS:
+            # minihtml has no <sup> or <sub>, but it can shrink a span and move it
+            # off the baseline, which is what the two classes in preview.css do.
+            return '<span class="{}">{}</span>'.format(node.tag, body)
+        if node.tag not in ALLOWED_TAGS:
+            return body
+
+        attrs: List[str] = []
+        class_value = _class_value(node.attrs.get("class", ""))
+        if class_value:
+            attrs.append('class="{}"'.format(_attr(class_value)))
+        if node.generated and node.attrs.get("style"):
+            # Only a node the renderer made carries a style -- a highlighted run
+            # of code -- and the renderer wrote the value; the document's own
+            # `style` attributes never get this far.
+            attrs.append('style="{}"'.format(_attr(node.attrs["style"])))
+        if node.tag in ("h1", "h2", "h3", "h4", "h5", "h6") and node.generated:
+            attrs.append('id="{}"'.format(_attr(node.attrs.get("id", ""))))
+        if node.tag == "a":
+            attrs.append(
+                _href(
+                    node.attrs.get("href", ""),
+                    self.heading_slugs,
+                    self.links,
+                    self.request,
+                ).strip()
+            )
+        prefix = "<{}{}>".format(node.tag, " " + " ".join(attrs) if attrs else "")
+        return (
+            prefix
+            if node.tag in VOID_TAGS
+            else "{}{}</{}>".format(prefix, body, node.tag)
         )
-    prefix = "<{}{}>".format(node.tag, " " + " ".join(attrs) if attrs else "")
-    return (
-        prefix if node.tag in VOID_TAGS else "{}{}</{}>".format(prefix, body, node.tag)
-    )
+
+    def _children(self, node: ElementNode, in_pre: bool) -> str:
+        if self._bare or node.tag == "a":
+            bare, self._bare = self._bare, True
+            try:
+                return "".join(self.node(child, in_pre) for child in node.children)
+            finally:
+                self._bare = bare
+        if is_inline(node) or self._unit:
+            return self._runs(node.children, in_pre)
+        # A block: its runs are its own, and so is its index.
+        saved = self._block, self._index, self._unit
+        self._block, self._index, self._unit = node, None, is_unit(node)
+        try:
+            return self._runs(node.children, in_pre)
+        finally:
+            self._block, self._index, self._unit = saved
+
+    def _runs(self, children: Sequence[Node], in_pre: bool) -> str:
+        if self._block is None:
+            return "".join(self.node(child, in_pre) for child in children)
+        out: List[str] = []
+        run: List[Node] = []
+        for child in children:
+            if runnable(child):
+                run.append(child)
+                continue
+            out.append(self._run(run, in_pre))
+            run = []
+            out.append(self.node(child, in_pre))
+        out.append(self._run(run, in_pre))
+        return "".join(out)
+
+    def _run(self, run: Sequence[Node], in_pre: bool) -> str:
+        if not run:
+            return ""
+        self._bare = True
+        try:
+            html = "".join(self.node(child, in_pre) for child in run)
+        finally:
+            self._bare = False
+        if not has_text(run):
+            return html
+        if self._index is None:
+            self._index = len(self.blocks)
+            self.blocks.append(block_of(self._block))
+        return wrap(self._index, html)
 
 
 def serialise(
@@ -241,19 +308,15 @@ def serialise(
     results: Dict[AssetKey, AssetResult],
     request: RenderRequest,
 ) -> PreviewDocument:
-    heading_slugs = {heading.slug for heading in structured.headings}
-    privacy_seen: Set[AssetKind] = set()
-    body = "".join(
-        _serialise_node(
-            node,
-            results,
-            heading_slugs,
-            structured.links,
-            request,
-            privacy_seen,
-        )
-        for node in structured.roots
-    ).replace("<br>", "<br />")
+    serialiser = _Serialiser(
+        results,
+        {heading.slug for heading in structured.headings},
+        structured.links,
+        request,
+    )
+    body = "".join(serialiser.node(node) for node in structured.roots).replace(
+        "<br>", "<br />"
+    )
     pending = tuple(
         key for key in structured.asset_keys if isinstance(results.get(key), Pending)
     )
@@ -265,4 +328,5 @@ def serialise(
         pending,
         structured.links,
         highlighted=structured.highlighted,
+        blocks=tuple(serialiser.blocks),
     )

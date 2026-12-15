@@ -195,6 +195,51 @@ class MdglanceScrollCommand(sublime_plugin.TextCommand):
             container.scroll_surface(self.view.id(), str(by), bool(forward))
 
 
+class MdglanceCopySelectionCommand(sublime_plugin.TextCommand):
+    """Copy in a preview: the text of the blocks selected by clicking.
+
+    The editor's own `copy` is turned into this one for a preview (see
+    `on_text_command`), so the key, the Edit menu and the context menu all
+    reach it. With nothing selected it says how to select, and leaves the
+    clipboard alone: the plain `copy` of an empty buffer would empty it.
+    """
+
+    def run(self, edit):
+        if not container.loaded:
+            return
+        text, count = container.usecases.selected_text(self.view.id())
+        window = self.view.window()
+        if not text:
+            if window is not None:
+                window.status_message(
+                    "Click text in the preview to select it; Shift+click to extend"
+                )
+            return
+        sublime.set_clipboard(text)
+        if window is not None:
+            window.status_message(
+                "Copied {} block{} from the preview".format(
+                    count, "" if count == 1 else "s"
+                )
+            )
+
+
+class MdglanceSelectAllCommand(sublime_plugin.TextCommand):
+    """Select All in a preview selects every block, for Copy to take."""
+
+    def run(self, edit):
+        if container.loaded:
+            container.usecases.select_all(self.view.id())
+
+
+class MdglanceClearSelectionCommand(sublime_plugin.TextCommand):
+    """Escape in a preview with blocks selected."""
+
+    def run(self, edit):
+        if container.loaded:
+            container.usecases.clear_selection(self.view.id())
+
+
 class MdglanceNavigateCommand(sublime_plugin.WindowCommand):
     def run(self, token="", slug="", event=None):
         if container.loaded:

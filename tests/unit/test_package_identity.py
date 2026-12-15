@@ -42,7 +42,13 @@ SINGLE_STROKE_OUTSIDE_PREVIEW = frozenset(
 # panel Find in preview opens counts: the flag is set on it only while it is
 # that panel.
 OWN_SURFACE_CONTEXTS = frozenset(
-    {"mdglance.preview_focused", "mdglance.panel_focused", "mdglance.find_panel"}
+    {
+        "mdglance.preview_focused",
+        "mdglance.panel_focused",
+        "mdglance.find_panel",
+        # True only for a preview with blocks selected in it (ADR 0030).
+        "mdglance.preview_selection",
+    }
 )
 
 

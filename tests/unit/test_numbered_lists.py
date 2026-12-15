@@ -3,11 +3,11 @@ import unittest
 from MarkdownGlance.preview.application.render_pipeline import render
 from MarkdownGlance.preview.renderer.export import standalone_html
 from MarkdownGlance.preview.renderer import parse
-from MarkdownGlance.tests.unit.test_renderer import FakeResolver, request
+from MarkdownGlance.tests.unit.test_renderer import FakeResolver, bare, request
 
 
 def preview(source):
-    return render(request(source), FakeResolver()).body_html
+    return bare(render(request(source), FakeResolver()).body_html)
 
 
 class NumberedListTest(unittest.TestCase):
