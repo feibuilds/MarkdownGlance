@@ -1,6 +1,7 @@
 from html import escape
 
 from ..domain.contracts import ThemeSnapshot
+from .breaks import allow_breaks
 
 # A table of contents or an outline is the only thing in a narrow group of its
 # own, so the page margins `preview.css` gives a document are lost width there.
@@ -86,5 +87,5 @@ def represent(
     font_family: str = "",
 ) -> str:
     return "{}\n{}".format(
-        stylesheet(theme, zoom, base_css, panel, font_family), body_html
+        stylesheet(theme, zoom, base_css, panel, font_family), allow_breaks(body_html)
     )

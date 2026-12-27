@@ -74,6 +74,14 @@ p {
     top: 0.25em;
 }
 
+/* A place to break a line of Chinese or Japanese (ADR 0033). minihtml breaks
+   only at a space, so `renderer/breaks.py` puts one too small to see there.
+   Not `font-size: 0`: on Windows that is the default size, a 4 px gap. */
+u {
+    font-size: 0.01px;
+    text-decoration: none;
+}
+
 a {
     color: var(--preview-link);
     text-decoration: underline;

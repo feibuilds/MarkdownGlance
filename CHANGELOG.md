@@ -6,6 +6,17 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chinese and Japanese text wraps at the edge of the preview.** Sublime
+  Text's minihtml breaks a line only at a space, so a long sentence without
+  one ran past the right edge and was cut off, in paragraphs, headings, lists,
+  quotes, code blocks and the contents panel. Lines now break between
+  characters, and no line starts with a comma or ends with an opening
+  bracket. Reported by [@pumguy](https://github.com/pumguy) in
+  [#23](https://github.com/feibuilds/MarkdownGlance/issues/23). See
+  [ADR 0033](docs/adr/0033-chinese-and-japanese-lines-break-at-a-space-too-small-to-see.md).
+
 ## [0.12.0] - 2026-12-15
 
 ### Added

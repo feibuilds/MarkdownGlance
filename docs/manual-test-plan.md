@@ -219,6 +219,15 @@ Sublime Text, build 4215/Python 3.14 at the time of writing. Build 4200/Python
    Text's. On macOS and Windows, check that the editor text's font and size
    are close to the preview's. The `select` and `select_text` scenarios of the
    run-markdownglance skill run this on Linux.
+23. Chinese and Japanese: preview
+   `.claude/skills/run-markdownglance/fixtures/cjk-wrap.md` in a narrow group.
+   Nothing is cut off at the right edge: the heading, the paragraphs, the list
+   item, the quote and the comment in the code block all wrap. No line starts
+   with `，`, `。` or `）` or ends with `（`, and there are no gaps between the
+   characters. The Korean paragraph breaks at its spaces only, and the table's
+   columns line up. Drag the divider: the text wraps again to the new width.
+   Check on Windows and macOS as well as Linux. The `cjk_wrap` scenario of the
+   run-markdownglance skill runs this on Linux and macOS, except the divider.
 
 ## Automated prerequisites
 

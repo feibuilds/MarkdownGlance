@@ -78,6 +78,7 @@ every check passed. Evidence goes to `/tmp/mdglance-st/evidence/<scenario>-<time
 .claude/skills/run-markdownglance/drive.sh svg_render      # local SVG, badge and WebP, needs network and resvg
 .claude/skills/run-markdownglance/drive.sh supsub          # raw <sup> and <sub> as raised and lowered spans
 .claude/skills/run-markdownglance/drive.sh highlight       # fenced code in the editor's colours, dark then light scheme, then off
+.claude/skills/run-markdownglance/drive.sh cjk_wrap        # Chinese and Japanese wrap at the edge; the same without the breaks, Find, the panel, a short document unchanged
 .claude/skills/run-markdownglance/drive.sh tasklist        # task-list boxes in place of bullets, dark, light, zoomed
 .claude/skills/run-markdownglance/drive.sh preview_scheme  # `color_scheme`: light preview and panel beside a dark editor, a missing name, editor switch, cleared
 .claude/skills/run-markdownglance/drive.sh render_failure  # a broken engine: the card names the stage and the exception, diagnostics carry the traceback
