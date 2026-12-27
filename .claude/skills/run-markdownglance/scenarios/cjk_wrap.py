@@ -205,7 +205,10 @@ def _settled_paint(done):
 
 
 PHASES = [
-    phase("wrapped", action=start, done=_settled_paint(rendered), check=check_wrapped, timeout=30),
+    # The macOS script sizes the window as it takes a picture, so one is taken
+    # before the first height is read.
+    phase("open", action=start, done=_settled_paint(rendered), timeout=30),
+    phase("wrapped", done=_settled_paint(rendered), check=check_wrapped, timeout=20),
     phase("cut-off", action=_paint_without_breaks, done=_later, check=check_cut_off, timeout=20),
     phase("find", action=find, done=_later, check=check_find, timeout=20),
     phase("panel", action=panel, done=_settled_paint(panel_open), check=check_panel, timeout=20),

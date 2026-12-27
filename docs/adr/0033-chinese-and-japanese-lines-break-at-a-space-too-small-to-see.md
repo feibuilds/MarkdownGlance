@@ -100,6 +100,13 @@ Windows 11 VM, 2026-12-27, builds 4200 and 4215:
   differ, all in the smoothing of the characters, since each break moves the
   text after it by 0.05 px.
 
+macOS runner on GitHub, 2026-12-27, builds 4200 and 4215:
+
+- The fixture of `cjk_wrap` is cut off without breaks and wraps with them, in
+  the preview and in the contents panel, with no gaps. 1,000 characters with a
+  break after each are no taller than with half the breaks. The short document
+  keeps its height, and 598 pixels differ in the smoothing.
+
 ## Consequences
 
 - Chinese and Japanese wrap at the edge of the preview and of the contents
@@ -111,6 +118,5 @@ Windows 11 VM, 2026-12-27, builds 4200 and 4215:
   only.
 - Text between straight quotes, as in `或"a"或"b"或"c"`, does not break beside
   a quote, since the character does not say whether it opens or closes.
-- Not yet run on macOS; `cjk_wrap` is in the default list of the **Sublime
-  Text on macOS** workflow.
-- Covered by `tests/unit/test_breaks.py` and the `cjk_wrap` scenario.
+- Covered by `tests/unit/test_breaks.py` and the `cjk_wrap` scenario, which is
+  in the default list of the **Sublime Text on macOS** workflow.
