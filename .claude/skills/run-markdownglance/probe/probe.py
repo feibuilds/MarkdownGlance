@@ -125,8 +125,9 @@ _MAC_MODIFIERS = {
     "shift": "shift", "alt": "option",
 }
 _MAC_APP = '(first process whose bundle identifier starts with "com.sublimetext")'
-# What the last sends left behind: how many are still going, and what failed.
-INPUT = {"busy": 0, "errors": []}
+# What the last sends left behind: how many are still going, what failed, and
+# the thread of the newest one.
+INPUT = {"busy": 0, "errors": [], "last": None}
 _input_lock = threading.Lock()
 
 
@@ -187,10 +188,18 @@ def _call(argv):
 
 
 def _in_background(work):
+    """Run `work` on a thread of its own, once the input before it is over.
+
+    Two sends from one phase used to run side by side. On macOS each starts an
+    `osascript`, and the second could press its keys first.
+    """
     with _input_lock:
         INPUT["busy"] += 1
+        previous = INPUT["last"]
 
     def run():
+        if previous is not None:
+            previous.join()
         try:
             work()
         except Exception as error:  # noqa: BLE001 - kept for the phase's JSON
@@ -200,7 +209,11 @@ def _in_background(work):
             with _input_lock:
                 INPUT["busy"] -= 1
 
-    threading.Thread(target=run, daemon=True).start()
+    thread = threading.Thread(target=run, daemon=True)
+    # Started first: a thread that has not been cannot be joined.
+    thread.start()
+    with _input_lock:
+        INPUT["last"] = thread
 
 
 def send(*steps):
