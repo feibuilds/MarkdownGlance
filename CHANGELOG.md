@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-27
+
 ### Fixed
 
 - **Chinese and Japanese text wraps at the edge of the preview.** Sublime
@@ -732,7 +734,8 @@ First public release.
 - `MarkdownGlance: Copy Diagnostics`, which redacts source text, paths, URLs
   and Mermaid payloads.
 
-[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.12.0...HEAD
+[Unreleased]: https://github.com/feibuilds/MarkdownGlance/compare/0.12.1...HEAD
+[0.12.1]: https://github.com/feibuilds/MarkdownGlance/compare/0.12.0...0.12.1
 [0.12.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/feibuilds/MarkdownGlance/compare/0.9.0...0.10.0
